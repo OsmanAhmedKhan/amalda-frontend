@@ -240,14 +240,23 @@ export default function CookieConsentGate() {
             </div>
 
             <div className="mt-5 pt-4 border-t border-[#EBEBEF] flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#666666]">
-              <Link href="/terms" className="hover:text-[#000000] underline underline-offset-4">
+              <Link
+                href="/terms"
+                prefetch={false}
+                className="hover:text-[#000000] underline underline-offset-4"
+              >
                 Terms of Service
               </Link>
-              <Link href="/privacy" className="hover:text-[#000000] underline underline-offset-4">
+              <Link
+                href="/privacy"
+                prefetch={false}
+                className="hover:text-[#000000] underline underline-offset-4"
+              >
                 Privacy Policy
               </Link>
               <Link
                 href="/disclaimer"
+                prefetch={false}
                 className="hover:text-[#000000] underline underline-offset-4"
               >
                 Legal Disclaimer
@@ -302,6 +311,7 @@ export default function CookieConsentGate() {
               agree to our{" "}
               <Link
                 href="/terms"
+                prefetch={false}
                 className="text-[#000000] font-semibold underline underline-offset-4 hover:opacity-70"
               >
                 Terms of Service
@@ -309,6 +319,7 @@ export default function CookieConsentGate() {
               ,{" "}
               <Link
                 href="/privacy"
+                prefetch={false}
                 className="text-[#000000] font-semibold underline underline-offset-4 hover:opacity-70"
               >
                 Privacy Policy
@@ -316,6 +327,7 @@ export default function CookieConsentGate() {
               , and{" "}
               <Link
                 href="/disclaimer"
+                prefetch={false}
                 className="text-[#000000] font-semibold underline underline-offset-4 hover:opacity-70"
               >
                 Legal Disclaimer

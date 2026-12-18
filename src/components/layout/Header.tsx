@@ -47,6 +47,7 @@ export function Header() {
         <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 py-3 sm:py-4 max-w-7xl mx-auto">
           <Link
             href="/"
+            prefetch={false}
             className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:opacity-80 transition-opacity shrink-0"
           >
             <div className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 bg-[#000000] flex items-center justify-center shrink-0">
@@ -58,13 +59,13 @@ export function Header() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 lg:gap-10 text-[10px] font-bold uppercase tracking-widest">
-            <Link href="/how-it-works" className={getLinkStyle("/how-it-works")}>
+            <Link href="/how-it-works" prefetch={false} className={getLinkStyle("/how-it-works")}>
               How it Works
             </Link>
-            <Link href="/capabilities" className={getLinkStyle("/capabilities")}>
+            <Link href="/capabilities" prefetch={false} className={getLinkStyle("/capabilities")}>
               Capabilities
             </Link>
-            <Link href="/security" className={getLinkStyle("/security")}>
+            <Link href="/security" prefetch={false} className={getLinkStyle("/security")}>
               Security
             </Link>
           </nav>
@@ -72,12 +73,14 @@ export function Header() {
           <div className="hidden md:flex items-center gap-5 lg:gap-6">
             <Link
               href="/login"
+              prefetch={false}
               className="text-[10px] font-bold uppercase tracking-widest text-[#666666] hover:text-[#000000] transition-colors"
             >
               Log In
             </Link>
             <Link
               href="/signup"
+              prefetch={false}
               className="bg-[#000000] text-[#F4F4F6] px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors shadow-sm block"
             >
               Start for Free
@@ -101,6 +104,7 @@ export function Header() {
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#D1D1D6] bg-[#F4F4F6] shrink-0">
             <Link
               href="/"
+              prefetch={false}
               onClick={() => setIsMenuOpen(false)}
               className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:opacity-80 transition-opacity"
             >
@@ -124,13 +128,28 @@ export function Header() {
 
           <div className="flex-1 flex flex-col justify-between overflow-y-auto bg-[#F4F4F6]">
             <nav className="flex flex-col pt-2">
-              <Link href="/how-it-works" onClick={() => setIsMenuOpen(false)} className={getMobileLinkStyle("/how-it-works")}>
+              <Link
+                href="/how-it-works"
+                prefetch={false}
+                onClick={() => setIsMenuOpen(false)}
+                className={getMobileLinkStyle("/how-it-works")}
+              >
                 How it Works
               </Link>
-              <Link href="/capabilities" onClick={() => setIsMenuOpen(false)} className={getMobileLinkStyle("/capabilities")}>
+              <Link
+                href="/capabilities"
+                prefetch={false}
+                onClick={() => setIsMenuOpen(false)}
+                className={getMobileLinkStyle("/capabilities")}
+              >
                 Capabilities
               </Link>
-              <Link href="/security" onClick={() => setIsMenuOpen(false)} className={getMobileLinkStyle("/security")}>
+              <Link
+                href="/security"
+                prefetch={false}
+                onClick={() => setIsMenuOpen(false)}
+                className={getMobileLinkStyle("/security")}
+              >
                 Security
               </Link>
             </nav>
@@ -138,6 +157,7 @@ export function Header() {
             <div className="flex flex-col px-6 sm:px-8 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] gap-3 mt-auto bg-[#F4F4F6]">
               <Link
                 href="/login"
+                prefetch={false}
                 onClick={() => setIsMenuOpen(false)}
                 className="w-full border border-[#D1D1D6] text-[#000000] bg-[#FFFFFF] px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-center hover:border-[#000000] transition-colors shadow-sm block"
               >
@@ -145,6 +165,7 @@ export function Header() {
               </Link>
               <Link
                 href="/signup"
+                prefetch={false}
                 onClick={() => setIsMenuOpen(false)}
                 className="w-full bg-[#000000] text-[#F4F4F6] px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-center hover:bg-[#333333] transition-colors shadow-sm block"
               >

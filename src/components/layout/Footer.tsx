@@ -21,7 +21,11 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 flex flex-col lg:flex-row justify-between items-start gap-10 lg:gap-12">
         {/* Brand & System Status */}
         <div className="flex flex-col items-start max-w-sm">
-          <Link href="/" className="flex items-center gap-2 mb-5 cursor-pointer hover:opacity-80 transition-opacity">
+          <Link
+            href="/"
+            prefetch={false}
+            className="flex items-center gap-2 mb-5 cursor-pointer hover:opacity-80 transition-opacity"
+          >
             <div className="h-6 w-6 bg-[#000000] flex items-center justify-center shrink-0">
               <Scale className="h-3 w-3 text-[#F4F4F6]" strokeWidth={2} />
             </div>
@@ -47,13 +51,13 @@ export function Footer() {
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#000000] mb-1">
               Platform
             </span>
-            <Link href="/how-it-works" className={getLinkStyle("/how-it-works")}>
+            <Link href="/how-it-works" prefetch={false} className={getLinkStyle("/how-it-works")}>
               How it Works
             </Link>
-            <Link href="/capabilities" className={getLinkStyle("/capabilities")}>
+            <Link href="/capabilities" prefetch={false} className={getLinkStyle("/capabilities")}>
               Capabilities
             </Link>
-            <Link href="/security" className={getLinkStyle("/security")}>
+            <Link href="/security" prefetch={false} className={getLinkStyle("/security")}>
               Security
             </Link>
           </div>
@@ -62,13 +66,13 @@ export function Footer() {
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#000000] mb-1">
               Company
             </span>
-            <Link href="/about" className={getLinkStyle("/about")}>
+            <Link href="/about" prefetch={false} className={getLinkStyle("/about")}>
               About Us
             </Link>
-            <Link href="/contact" className={getLinkStyle("/contact")}>
+            <Link href="/contact" prefetch={false} className={getLinkStyle("/contact")}>
               Contact
             </Link>
-            <Link href="/partners" className={getLinkStyle("/partners")}>
+            <Link href="/partners" prefetch={false} className={getLinkStyle("/partners")}>
               Partners
             </Link>
           </div>
@@ -77,13 +81,13 @@ export function Footer() {
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#000000] mb-1">
               Legal
             </span>
-            <Link href="/terms" className={getLinkStyle("/terms")}>
+            <Link href="/terms" prefetch={false} className={getLinkStyle("/terms")}>
               Terms of Service
             </Link>
-            <Link href="/privacy" className={getLinkStyle("/privacy")}>
+            <Link href="/privacy" prefetch={false} className={getLinkStyle("/privacy")}>
               Privacy Policy
             </Link>
-            <Link href="/disclaimer" className={getLinkStyle("/disclaimer")}>
+            <Link href="/disclaimer" prefetch={false} className={getLinkStyle("/disclaimer")}>
               Disclaimer
             </Link>
           </div>
