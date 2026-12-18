@@ -1,0 +1,321 @@
+<div align="center">
+
+<img src="./public/icon.svg" alt="AMALDA Legal" width="76" height="76" />
+
+# ⚖️ MIT License & Open-Source Governance Notice
+
+### AMALDA Legal — Frontend (`amalda-frontend`)
+*Adaptive Multi-Agent Legal Document Analysis Workspace*
+
+<p align="center">
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT_(OSI_Approved)-008800?style=for-the-badge&labelColor=0D1117" alt="MIT License" /></a>
+  <a href="https://spdx.org/licenses/MIT.html"><img src="https://img.shields.io/badge/SPDX-MIT-000000?style=for-the-badge&labelColor=0D1117" alt="SPDX: MIT" /></a>
+  <a href="https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/LICENSE"><img src="https://img.shields.io/badge/Backend_License-MIT_(amalda--backend)-24292F?style=for-the-badge&logo=github&logoColor=white" alt="Companion Backend License" /></a>
+  <a href="https://amaldalegal.pages.dev"><img src="https://img.shields.io/badge/Workspace-amaldalegal.pages.dev-000000?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Workspace" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Copyright-2026_Osman_Ahmed_Khan-111111?style=flat-square" alt="Copyright 2026 Osman Ahmed Khan" />
+  <img src="https://img.shields.io/badge/Commercial_Use-Permitted-008800?style=flat-square" alt="Commercial Use Permitted" />
+  <img src="https://img.shields.io/badge/Modification_%26_Distribution-Permitted-008800?style=flat-square" alt="Modification and Distribution Permitted" />
+  <img src="https://img.shields.io/badge/Warranty_%26_Liability-None_(As--Is)-CC0000?style=flat-square" alt="No Warranty or Liability" />
+</p>
+
+<p align="center">
+  <a href="#1-official-mit-license-text">Official License</a> &nbsp;·&nbsp;
+  <a href="#2-rights-conditions--limitations-matrix">Summary Matrix</a> &nbsp;·&nbsp;
+  <a href="#3-amalda-core-engineering-team">Core Team</a> &nbsp;·&nbsp;
+  <a href="#4-companion-backend-license--repository-boundaries">Backend License</a> &nbsp;·&nbsp;
+  <a href="#5-third-party-open-source-attributions">Third-Party SBOM</a> &nbsp;·&nbsp;
+  <a href="#8-academic-research--citation-guidelines">Citation</a> &nbsp;·&nbsp;
+  <a href="#10-downstream-compliance-checklist">Checklist</a>
+</p>
+
+</div>
+
+---
+
+> [!NOTE]
+> **Governing Legal Text Notice:** Section 1 below contains the complete, verbatim, legally binding **MIT License** governing the `amalda-frontend` repository (`https://amaldalegal.pages.dev`). All subsequent sections—including the plain-language rights matrix, AMALDA Core Engineering Team attribution, companion backend license references, third-party open-source inventory, trademark boundaries, and academic citation guidelines—are provided as **enterprise governance and compliance documentation** and do not modify, restrict, or supersede the verbatim MIT License grant.
+
+---
+
+## Licensing Metadata & Governance Control
+
+| Attribute | Specification |
+| :--- | :--- |
+| **License Name** | MIT License (Expat / X11 Permissive Family) |
+| **SPDX License Identifier** | `MIT` (`https://spdx.org/licenses/MIT.html`) |
+| **OSI / FSF Classification** | Open Source Initiative (OSI) Approved · FSF Free & GPL-Compatible |
+| **Copyright Holder** | **Osman Ahmed Khan** (`Copyright (c) 2026 Osman Ahmed Khan`) |
+| **Covered Software Repository** | **AMALDA Legal — Frontend** (`amalda-frontend`, Next.js 16 / React 19 / `@opennextjs/cloudflare`) |
+| **Production Frontend Domain** | [`https://amaldalegal.pages.dev`](https://amaldalegal.pages.dev) |
+| **Companion Backend License** | **MIT License** — [`OsmanAhmedKhan/amalda-backend/LICENSE`](https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/LICENSE) |
+| **Inbound Contribution Model** | Inbound = Outbound (All accepted PRs are licensed under `MIT`) |
+| **Companion Legal Notice** | [`./DISCLAIMER.md`](./DISCLAIMER.md) & [`amalda-backend/DISCLAIMER.md`](https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/DISCLAIMER.md) |
+
+---
+
+## Table of Contents
+
+<details open>
+<summary><b>Expand / Collapse Full Licensing, Attribution & Governance Index (10 Sections)</b></summary>
+
+<br />
+
+1. [Official MIT License Text (Verbatim & Legally Binding)](#1-official-mit-license-text)
+2. [Rights, Conditions & Limitations Matrix](#2-rights-conditions--limitations-matrix)
+3. [AMALDA Core Engineering Team](#3-amalda-core-engineering-team)
+4. [Companion Backend License & Repository Boundaries](#4-companion-backend-license--repository-boundaries)
+5. [Third-Party Open-Source Attributions (Frontend Dependency Inventory)](#5-third-party-open-source-attributions)
+6. [Brand Assets, Trademarks & Non-Code Exclusions](#6-brand-assets-trademarks--non-code-exclusions)
+7. [Contributor Licensing & Inbound = Outbound Policy](#7-contributor-licensing--inbound--outbound-policy)
+8. [Academic, Research & Citation Guidelines](#8-academic-research--citation-guidelines)
+9. [Relationship to Legal Disclaimer & Security Policy](#9-relationship-to-legal-disclaimer--security-policy)
+10. [Downstream Compliance Checklist](#10-downstream-compliance-checklist)
+
+</details>
+
+---
+
+<a id="1-official-mit-license-text"></a>
+
+## 1. Official MIT License Text
+
+```text
+MIT License
+
+Copyright (c) 2026 Osman Ahmed Khan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+<a id="2-rights-conditions--limitations-matrix"></a>
+
+## 2. Rights, Conditions & Limitations Matrix
+
+The summary matrix below provides an operational overview of the MIT License for engineering teams, legal procurement officers, and open-source compliance reviewers. *This summary is informational only and does not constitute legal advice; the verbatim license text in [Section 1](#1-official-mit-license-text) always controls.*
+
+| Category | Provision | Operational Interpretation for Adopters & Forks |
+| :--- | :--- | :--- |
+| **✅ Permitted** | **Commercial Use** | The Software and derivative works may be deployed inside commercial enterprises, SaaS products, and internal corporate legal workflows without royalty fees. |
+| **✅ Permitted** | **Modification** | Source code, UI components, Server Actions, Edge API proxies, and styling configurations may be freely modified, extended, or refactored. |
+| **✅ Permitted** | **Distribution** | Original or modified copies may be redistributed in source or compiled bundle form (e.g., Cloudflare Worker builds, containers, or forks). |
+| **✅ Permitted** | **Private Use** | Organizations and individuals may run private, internal-only instances without disclosing proprietary modifications. |
+| **✅ Permitted** | **Sublicensing** | Modified or combined works may be distributed under compatible proprietary or open-source licenses provided original MIT attribution is retained. |
+| **📋 Required** | **Copyright & License Notice** | The original copyright notice (`Copyright (c) 2026 Osman Ahmed Khan`) and the full MIT permission notice **must** be included in all copies or substantial portions of the Software. |
+| **⚠️ Excluded** | **No Liability** | Authors and copyright holders assume **zero liability** for any claim, damages, or legal/operational consequences arising from use of the Software. |
+| **⚠️ Excluded** | **No Warranty** | Provided strictly **"AS IS"**, without express or implied warranties of merchantability, fitness for a particular purpose, accuracy, or non-infringement. |
+| **⚠️ Excluded** | **No Trademark Grant** | The MIT License grants rights to the Software code and documentation—not exclusive ownership of project names, domain identities, or author branding. |
+
+---
+
+<a id="3-amalda-core-engineering-team"></a>
+
+## 3. AMALDA Core Engineering Team
+
+The **AMALDA Legal** frontend workspace (`https://amaldalegal.pages.dev`) is collaboratively engineered, architected, and maintained by the **AMALDA Core Engineering Team**:
+
+| Core Team Member | Engineering Title & Role | Primary Architectural & Subsystem Stewardship | Profile |
+| :--- | :--- | :--- | :---: |
+| **Osman Ahmed Khan** | **Principal Systems Architect & Lead** | System Architecture, Full-Stack Platform Design, Multi-Agent Orchestration, Hybrid Retrieval Engineering & Technical Governance | [GitHub](https://github.com/OsmanAhmedKhan) |
+| **Mohammed Khaja Pasha** | **Backend Infrastructure Engineer** | Cloud Persistence Architecture, Asynchronous Work Queues, Private Vault Controls & Ingress Security | [GitHub](https://github.com/khajubhai2005) |
+| **Narla Gopikrishna** | **Client Systems Architect** | Frontend Component Architecture, Responsive Workspace UI, Edge Deployment & Async State Synchronization | [GitHub](https://github.com/Gopi-13-svg) |
+
+### Attribution Preservation Guidance
+
+When redistributing substantial portions of `amalda-frontend` or deploying derivative workspaces:
+
+1. **Mandatory Legal Retention:** Retain the verbatim `Copyright (c) 2026 Osman Ahmed Khan` notice and MIT permission block in your repository `LICENSE` file and distribution metadata.
+2. **Recommended Engineering Credit:** Preserve acknowledgment of the **AMALDA Core Engineering Team** (`Osman Ahmed Khan`, `Mohammed Khaja Pasha`, and `Narla Gopikrishna`) in derivative `NOTICE`, `MAINTAINERS`, or documentation files.
+3. **Clear Fork Demarcation:** If you substantially modify the interface, security boundaries, or downstream AI prompts, clearly disclose your modifications so end users do not attribute altered behavior to the original maintainers.
+
+---
+
+<a id="4-companion-backend-license--repository-boundaries"></a>
+
+## 4. Companion Backend License & Repository Boundaries
+
+AMALDA is architected as a decoupled, dual-repository full-stack platform. While both repositories are permissively licensed under the **MIT License**, each repository maintains its own independent license file, dependency graph, and operational disclaimer:
+
+| Repository | Scope & Runtime Layer | License | Canonical License Reference |
+| :--- | :--- | :---: | :--- |
+| **`amalda-frontend`** *(This Repository)* | Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, Supabase SSR Auth, BFF Edge Proxies (`@opennextjs/cloudflare`), Virtualized Document Viewer & Workspace UI | **MIT** | [`./LICENSE`](./LICENSE) |
+| **`amalda-backend`** *(Companion Engine)* | Stateless Python `3.12+` / FastAPI `0.141.1` ASGI Service, 9-Format Ingestion & Tesseract OCR, Supabase PostgreSQL + `pgvector`, `80/20` Weighted Clean RRF, 5-Node LangGraph Core & `EnterpriseLLMGateway` | **MIT** | **[AMALDA Backend License](https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/LICENSE)** |
+
+```text
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│                     AMALDA DUAL-REPOSITORY LICENSING BOUNDARY                     │
+├───────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                   │
+│  [amalda-frontend — MIT License]              [amalda-backend — MIT License]      │
+│  Copyright (c) 2026 Osman Ahmed Khan          OsmanAhmedKhan/amalda-backend       │
+│  ├── Next.js 16 / React 19 UI                 ├── FastAPI / Uvicorn ASGI Engine   │
+│  ├── Supabase SSR Auth & proxy.ts             ├── 9-Format Parsers + Tesseract    │
+│  ├── AES-256-GCM Slugger & BFF Proxies  <===> ├── Supabase pgvector + Clean RRF   │
+│  ├── Virtualized PDF Viewer & Redlines        ├── 5-Node LangGraph + NLI Verifier │
+│  └── Cloudflare OpenNext Worker Bundle        └── 4-Provider EnterpriseLLMGateway │
+│                                                                                   │
+│  * Third-party npm/PyPI packages, cloud platforms (Cloudflare, Render, Supabase), │
+│    and external LLM/Embedding APIs remain governed by their own separate terms.   │
+└───────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+<a id="5-third-party-open-source-attributions"></a>
+
+## 5. Third-Party Open-Source Attributions
+
+`amalda-frontend` builds upon established open-source libraries, fonts, and edge runtimes. The MIT License in [Section 1](#1-official-mit-license-text) applies strictly to the original source code and documentation authored in this repository. All third-party packages installed via `package.json` remain governed by their respective upstream licenses and copyright holders:
+
+| Package / Asset | Ecosystem Role | Upstream License (SPDX) | Compatibility with MIT |
+| :--- | :--- | :---: | :---: |
+| **`next`** (`^16.5.0`) | Full-stack App Router framework & Turbopack bundler | `MIT` | Compatible |
+| **`react` & `react-dom`** (`^19.3.0`) | Declarative UI & concurrent rendering runtime | `MIT` | Compatible |
+| **`typescript`** (`^5`) | Static type system & compiler | `Apache-2.0` | Compatible |
+| **`tailwindcss` & `@tailwindcss/postcss`** (`^4`) | Utility-first CSS styling engine | `MIT` | Compatible |
+| **`clsx` & `tailwind-merge`** | Conditional class composition utilities | `MIT` | Compatible |
+| **`lucide-react`** (`^1.58.0`) | Geometric vector icon system (including Scale emblem) | `ISC` | Compatible |
+| **`@tanstack/react-query`** (`^5.104.4`) | Async server-state caching & offline resilience | `MIT` | Compatible |
+| **`@supabase/ssr` & `@supabase/supabase-js`** | Authentication client & cookie session helpers | `MIT` | Compatible |
+| **`react-pdf`** (`^11.0.0`) | React wrapper for browser PDF document rendering | `MIT` | Compatible |
+| **`pdfjs-dist`** (`^6.4.299`) | Mozilla PDF.js rendering engine & worker | `Apache-2.0` | Compatible |
+| **`@opennextjs/cloudflare`** (`^1.21.0`) | OpenNext adapter compiling Next.js SSR for Cloudflare Workers | `MIT` | Compatible |
+| **`wrangler`** (`^4.173.1`) | Cloudflare Workers CLI & local `workerd` preview runtime | `MIT OR Apache-2.0` | Compatible |
+| **`eslint` & `eslint-config-next`** (`^9` / `^16.5.0`) | Static analysis & Next.js lint rule presets | `MIT` | Compatible |
+| **`Plus Jakarta Sans`** *(Google Fonts)* | Primary workspace & marketing typography (`next/font/google`) | `OFL-1.1` | Compatible |
+
+> [!TIP]
+> **Generating a Complete Transitive License Manifest (SBOM):** Enterprise compliance teams auditing transitive `node_modules` dependencies prior to internal deployment can generate a full machine-readable license inventory directly from the lockfile using standard tooling (e.g., `npx license-checker --summary` or CycloneDX SBOM generators).
+
+---
+
+<a id="6-brand-assets-trademarks--non-code-exclusions"></a>
+
+## 6. Brand Assets, Trademarks & Non-Code Exclusions
+
+While the source code and documentation of `amalda-frontend` are openly licensed under the MIT License, downstream adopters and commercial operators should observe the following intellectual property boundaries:
+
+- **Project Name & Brand Identity:** The names **"AMALDA"**, **"AMALDA Legal"**, the hosted domain identity **`amaldalegal.pages.dev`**, and the bespoke brand mark (`public/icon.svg`) identify the official reference deployment maintained by the AMALDA Core Engineering Team. Derivative commercial products must not imply official endorsement, sponsorship, or operation by Osman Ahmed Khan or the AMALDA Core Engineering Team.
+- **External Cloud & Model Provider Terms:** Deploying `amalda-frontend` alongside **Cloudflare Workers**, **Supabase Cloud**, **Render**, **Google Gemini**, **Groq**, **OpenRouter**, or **Cloudflare Workers AI** requires independent acceptance of each provider's Terms of Service, Acceptable Use Policy, and Data Processing Addendum. The MIT License grants no rights to any third-party cloud API quota or proprietary model weights.
+- **User-Submitted Legal Documents:** This license governs the AMALDA software only. It does **not** grant the repository owner, contributors, or third parties any ownership rights over contracts or legal documents uploaded by users to their private workspaces.
+
+---
+
+<a id="7-contributor-licensing--inbound--outbound-policy"></a>
+
+## 7. Contributor Licensing & Inbound = Outbound Policy
+
+To keep open-source collaboration frictionless while maintaining clean legal provenance across the codebase, `amalda-frontend` follows the industry-standard **Inbound = Outbound** licensing model:
+
+1. **Automatic MIT Contribution Grant:** Unless you explicitly state otherwise in writing, any Pull Request, patch, documentation update, UI component, or bug fix intentionally submitted for inclusion in `amalda-frontend` shall be licensed under the **MIT License** ([Section 1](#1-official-mit-license-text)) without any additional terms or conditions.
+2. **Originality Representation:** By submitting a contribution, you represent that you are legally authorized to submit the work (either as the original author or under an applicable MIT-compatible open-source license with proper upstream attribution).
+3. **Contribution Workflow:** See [`./CONTRIBUTING.md`](./CONTRIBUTING.md) for mandatory TypeScript strictness, ESLint checks, server-only secret isolation rules, and Cloudflare OpenNext build verification (`npm run lint`, `npm run build`, `npm run preview:cf`).
+
+---
+
+<a id="8-academic-research--citation-guidelines"></a>
+
+## 8. Academic, Research & Citation Guidelines
+
+AMALDA is engineered as both a production-grade legal review workspace and a reproducible research platform backed by empirical benchmarks on $N = 50$ CUAD v1 commercial contracts (documented in [`amalda-backend/Proofs/README.md`](https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/Proofs/README.md)). If you reference the **AMALDA Legal Frontend** or full-stack architecture in academic theses, Scopus/IEEE/ACM publications, technical reports, or benchmark comparisons, please cite the project using one of the formats below:
+
+### BibTeX Citation
+
+```bibtex
+@software{khan2026amalda_frontend,
+  author       = {Khan, Osman Ahmed and Pasha, Mohammed Khaja and Gopikrishna, Narla},
+  title        = {{AMALDA Legal -- Frontend: Adaptive Multi-Agent Legal Document Analysis Workspace}},
+  year         = {2026},
+  version      = {2.0},
+  publisher    = {GitHub},
+  url          = {[https://github.com/OsmanAhmedKhan/amalda-frontend](https://github.com/OsmanAhmedKhan/amalda-frontend)},
+  note         = {Production workspace: [https://amaldalegal.pages.dev](https://amaldalegal.pages.dev). Companion backend engine: [https://github.com/OsmanAhmedKhan/amalda-backend](https://github.com/OsmanAhmedKhan/amalda-backend)}
+}
+```
+
+### IEEE Citation Format
+
+> O. A. Khan, M. K. Pasha, and N. Gopikrishna, "AMALDA Legal — Frontend: Adaptive Multi-Agent Legal Document Analysis Workspace," GitHub Repository, 2026. [Online]. Available: https://github.com/OsmanAhmedKhan/amalda-frontend
+
+### APA (7th Edition) Citation Format
+
+> Khan, O. A., Pasha, M. K., & Gopikrishna, N. (2026). *AMALDA Legal — Frontend: Adaptive Multi-Agent Legal Document Analysis Workspace* [Computer software]. GitHub. https://github.com/OsmanAhmedKhan/amalda-frontend
+
+---
+
+<a id="9-relationship-to-legal-disclaimer--security-policy"></a>
+
+## 9. Relationship to Legal Disclaimer & Security Policy
+
+The MIT License warranty exclusion (`THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND...`) operates in tandem with AMALDA's domain-specific legal governance notices:
+
+> [!IMPORTANT]
+> **Not Legal Advice & Zero Liability:** Permissive open-source licensing under MIT does not convert automated AI risk scoring, tracked redlines, or exported memoranda into legal advice. Final compliance, legal validity, and contract risk assessment remain the sole responsibility of the user and licensed legal counsel.
+
+| Companion Governance Document | Path / Link | Governance Scope |
+| :--- | :--- | :--- |
+| **Frontend Legal Disclaimer** | [`./DISCLAIMER.md`](./DISCLAIMER.md) | Not-legal-advice notice, no attorney-client relationship, empirical error envelope & zero liability |
+| **Backend Legal Disclaimer** | [`amalda-backend/DISCLAIMER.md`](https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/DISCLAIMER.md) | Upstream FastAPI, OCR, hybrid retrieval & multi-agent LLM disclaimer |
+| **Companion Backend License** | [`amalda-backend/LICENSE`](https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/LICENSE) | MIT License governing the Python/FastAPI multi-agent backend engine |
+| **Frontend Contributing Guide** | [`./CONTRIBUTING.md`](./CONTRIBUTING.md) | Branching conventions, strict TypeScript standards & Cloudflare Worker QA |
+| **Frontend Architecture README** | [`./README.md`](./README.md) | System topology, route inventory, security boundaries & deployment instructions |
+
+---
+
+<a id="10-downstream-compliance-checklist"></a>
+
+## 10. Downstream Compliance Checklist
+
+Organizations, developers, or researchers adopting, modifying, or redistributing `amalda-frontend` should verify the following items before internal rollout or public release:
+
+- [ ] **Verbatim License Preserved:** Kept `Copyright (c) 2026 Osman Ahmed Khan` and the full MIT License permission/warranty block intact in all copies and substantial distributions.
+- [ ] **Companion Engine Audited:** Reviewed the **[AMALDA Backend License](https://github.com/OsmanAhmedKhan/amalda-backend/blob/main/LICENSE)** if deploying or bundling `amalda-backend` alongside this frontend.
+- [ ] **Third-Party Licenses Verified:** Audited `package.json` dependencies (`MIT`, `Apache-2.0`, `ISC`, `OFL-1.1`) against your organization's Open Source Software (OSS) compliance policy.
+- [ ] **Disclaimer Retained:** Preserved [`DISCLAIMER.md`](./DISCLAIMER.md) and the `/disclaimer` and `/upload` ownership gates so end users understand the tool does not constitute legal advice.
+- [ ] **Brand Separation Maintained:** Replaced or clearly distinguished official AMALDA brand identifiers (`amaldalegal.pages.dev`, `public/icon.svg`) if distributing a custom commercial product.
+- [ ] **Secrets Excluded from Forks:** Confirmed `.env.local`, `AMALDA_BACKEND_API_KEY`, `AMALDA_SLUG_SECRET`, and Supabase credentials are never committed to version control.
+
+---
+
+<div align="center">
+
+<b>O S M A N &nbsp; A H M E D &nbsp; K H A N</b><br />
+<sub>Software Development &nbsp;·&nbsp; Cloud Systems &nbsp;·&nbsp; AI & ML</sub>
+
+<p align="center">
+  <a href="https://osmankhan.pages.dev"><img src="https://img.shields.io/badge/PORTFOLIO-osmankhan.pages.dev-2563EB?style=for-the-badge&labelColor=0D1117&logo=cloudflare&logoColor=white" alt="Portfolio" /></a>
+  <a href="https://github.com/OsmanAhmedKhan"><img src="https://img.shields.io/badge/GITHUB-OsmanAhmedKhan-24292F?style=for-the-badge&labelColor=0D1117&logo=github&logoColor=white" alt="GitHub" /></a>
+  <a href="https://linkedin.com/in/osman-ahmedkhan"><img src="https://img.shields.io/badge/LINKEDIN-osman--ahmedkhan-0A66C2?style=for-the-badge&labelColor=0D1117&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+  <a href="https://ko-fi.com/osmanahmedkhan"><img src="https://img.shields.io/badge/KO--FI-SUPPORT_MY_WORK-FF5E5B?style=for-the-badge&labelColor=0D1117&logo=ko-fi&logoColor=white" alt="Ko-Fi" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://osmankhan.pages.dev">🌐 Portfolio</a> &nbsp;•&nbsp; <a href="https://linkedin.com/in/osman-ahmedkhan">💼 Experience</a> &nbsp;•&nbsp; <a href="mailto:osmanahkhan@gmail.com">✉️ Contact</a> &nbsp;•&nbsp; <a href="https://ko-fi.com/osmanahmedkhan">☕ Support</a></sub>
+</p>
+
+<p align="center">
+  <a href="https://osmankhan.pages.dev"><img src="https://img.shields.io/badge/DESIGNED_%26_ENGINEERED_BY-OSMAN_AHMED_KHAN-0D1117?style=flat-square&labelColor=161B22&logo=github&logoColor=white" alt="Author" /></a>
+  <img src="https://img.shields.io/badge/LICENSE-MIT_(2026)-0D1117?style=flat-square&labelColor=161B22" alt="MIT License 2026" />
+</p>
+
+</div>

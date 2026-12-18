@@ -1,26 +1,127 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Optical Silver Palette (Anti-Glare) */
+  --color-vercel-bg: #EBEBEF; /* Brushed Silver Background */
+  --color-vercel-surface: #F4F4F6; /* Matte Silver Cards */
+  --color-vercel-border: #D1D1D6; /* Machined Silver Border */
+  --color-vercel-border-hover: #8E8E93;
+
+  --color-vercel-text: #000000;
+  --color-vercel-muted: #666666;
+
+  /* Pure Black Anchor (Header/Footer) */
+  --color-vercel-dark: #000000;
+  --color-vercel-dark-border: #333333;
+  --color-vercel-dark-text: #F4F4F6; /* Matching Matte Silver */
+  --color-vercel-dark-muted: #888888;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #EBEBEF;
+  --foreground: #000000;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
+  border-radius: 0px !important; /* Strict 0px */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+*::-webkit-scrollbar {
+  display: none;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), sans-serif;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+::selection {
+  background-color: #79FFE1;
+  color: #000000;
+}
+
+/* Flat Machined Cards */
+.card-vercel {
+  background-color: var(--color-vercel-surface);
+  border: 1px solid var(--color-vercel-border);
+  transition: border-color 0.2s ease;
+}
+
+.card-vercel:hover {
+  border-color: var(--color-vercel-border-hover);
+}
+
+/* Infinite Scrolling Marquee */
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-marquee {
+  display: flex;
+  flex-shrink: 0;
+  width: max-content;
+  will-change: transform;
+  animation: marquee 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Enterprise Monochrome Skeleton Shimmer */
+@keyframes amalda-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #EBEBEF 0%,
+    #F4F4F6 25%,
+    #E2E2E8 50%,
+    #F4F4F6 75%,
+    #EBEBEF 100%
+  );
+  background-size: 200% 100%;
+  animation: amalda-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: #EBEBEF;
+  }
 }

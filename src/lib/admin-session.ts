@@ -1,0 +1,73 @@
+import crypto from "crypto";
+import { cookies } from "next/headers";
+
+export const ROOT_ADMIN_EMAIL = "gdtotremux@gmail.com";
+const ADMIN_COOKIE_NAME = "amalda_admin_session";
+const SESSION_TTL_MS = 30 * 60 * 1000; // 30-minute strict admin window
+
+function getSigningSecret(): string {
+  return (
+    process.env.AMALDA_ADMIN_SECRET ||
+    process.env.AMALDA_BACKEND_API_KEY ||
+    "amalda_secure_api_key_2026"
+  );
+}
+
+function sign(payload: string): string {
+  return crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(payload)
+    .digest("hex");
+}
+
+export async function issueAdminSessionCookie(email: string): Promise<void> {
+  const normalized = email.trim().toLowerCase();
+  if (normalized !== ROOT_ADMIN_EMAIL) {
+    throw new Error("Unauthorized root admin email.");
+  }
+
+  const expiresAt = Date.now() + SESSION_TTL_MS;
+  const payload = `${normalized}|${expiresAt}`;
+  const signature = sign(payload);
+  const token = `${payload}|${signature}`;
+
+  const cookieStore = await cookies();
+  // Clean up any legacy /admin-scoped cookie before issuing the root-scoped cookie
+  cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/admin" });
+
+  // Ephemeral browser-session cookie (no maxAge) — sent to both /admin and /api/admin/*
+  cookieStore.set(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+  });
+}
+
+export async function clearAdminSessionCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/" });
+  cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/admin" });
+}
+
+export async function hasValidAdminSession(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+  if (!raw) return false;
+
+  const parts = raw.split("|");
+  if (parts.length !== 3) return false;
+
+  const [email, expStr, providedSig] = parts;
+  if (email !== ROOT_ADMIN_EMAIL) return false;
+
+  const expiresAt = Number(expStr);
+  if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) return false;
+
+  const expectedSig = sign(`${email}|${expStr}`);
+  const providedBuf = Buffer.from(providedSig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+
+  if (providedBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+}
