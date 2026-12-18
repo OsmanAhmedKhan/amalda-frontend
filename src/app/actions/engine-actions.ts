@@ -4,11 +4,18 @@ import { UploadResponse, QueryRequest, QueryResponse } from "@/types/api";
 import { createClient } from "@/lib/supabase/server";
 import { encodeDocumentSlug } from "@/lib/slug";
 
-const BACKEND_URL = (
-  process.env.AMALDA_BACKEND_URL || "https://amalda-backend.onrender.com/api/v1"
-).replace(/\/$/, "");
+function getBackendConfig() {
+  const backendUrl = (
+    process.env.AMALDA_BACKEND_URL || "https://amalda-backend.onrender.com/api/v1"
+  ).replace(/\/$/, "");
+  const apiKey = process.env.AMALDA_BACKEND_API_KEY;
 
-const API_KEY = process.env.AMALDA_BACKEND_API_KEY || "amalda_secure_api_key_2026";
+  if (!apiKey) {
+    throw new Error("Server configuration error: missing AMALDA_BACKEND_API_KEY.");
+  }
+
+  return { backendUrl, apiKey };
+}
 
 export interface TaskStatusResponse {
   task_id: string;
@@ -96,47 +103,37 @@ Authorized Signatory                       Authorized Signatory
 `;
 
 async function getAuthContext(isJson = true): Promise<{
+  backendUrl: string;
   headers: Record<string, string>;
-  userId: string | null;
+  userId: string;
 }> {
+  const { backendUrl, apiKey } = getBackendConfig();
+
+  const supabase = await createClient();
+  const [
+    {
+      data: { user },
+      error: userError,
+    },
+    {
+      data: { session },
+    },
+  ] = await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
+
+  if (userError || !user?.id || !session?.access_token) {
+    throw new Error("Unauthorized: Please sign in to continue.");
+  }
+
   const headers: Record<string, string> = {
-    "X-API-Key": API_KEY,
+    "X-API-Key": apiKey,
+    Authorization: `Bearer ${session.access_token}`,
   };
 
   if (isJson) {
     headers["Content-Type"] = "application/json";
   }
 
-  let userId: string | null = null;
-
-  try {
-    const supabase = await createClient();
-    const [
-      {
-        data: { user },
-      },
-      {
-        data: { session },
-      },
-    ] = await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
-
-    if (user?.id) {
-      userId = user.id;
-    }
-
-    if (session?.access_token) {
-      headers["Authorization"] = `Bearer ${session.access_token}`;
-    }
-  } catch {
-    // Proceed with X-API-Key if session lookup is unavailable
-  }
-
-  return { headers, userId };
-}
-
-async function getSecureHeaders(isJson = true): Promise<Record<string, string>> {
-  const { headers } = await getAuthContext(isJson);
-  return headers;
+  return { backendUrl, headers, userId: user.id };
 }
 
 async function extractErrorDetail(response: Response): Promise<string> {
@@ -156,9 +153,10 @@ async function extractErrorDetail(response: Response): Promise<string> {
 }
 
 export async function uploadDocumentAction(formData: FormData): Promise<UploadResponse> {
-  const response = await fetch(`${BACKEND_URL}/documents/upload`, {
+  const { backendUrl, headers } = await getAuthContext(false);
+  const response = await fetch(`${backendUrl}/documents/upload`, {
     method: "POST",
-    headers: await getSecureHeaders(false),
+    headers,
     body: formData,
   });
 
@@ -175,21 +173,33 @@ export async function loadSampleNdaAction(): Promise<{
   slug?: string;
   response: UploadResponse;
 }> {
+  const { backendUrl, headers, userId } = await getAuthContext(false);
   const formData = new FormData();
   const blob = new Blob([SAMPLE_NDA_CONTENT], { type: "text/plain" });
   formData.append("file", blob, SAMPLE_NDA_FILENAME);
 
-  const response = await uploadDocumentAction(formData);
-  const { userId } = await getAuthContext(false);
-  const slug = userId ? encodeDocumentSlug(SAMPLE_NDA_FILENAME, userId) : undefined;
+  const response = await fetch(`${backendUrl}/documents/upload`, {
+    method: "POST",
+    headers,
+    body: formData,
+  });
 
-  return { filename: SAMPLE_NDA_FILENAME, slug, response };
+  if (!response.ok) {
+    const detail = await extractErrorDetail(response);
+    throw new Error(`Ingestion Engine Error: ${detail}`);
+  }
+
+  const data: UploadResponse = await response.json();
+  const slug = encodeDocumentSlug(SAMPLE_NDA_FILENAME, userId);
+
+  return { filename: SAMPLE_NDA_FILENAME, slug, response: data };
 }
 
 export async function checkTaskStatusAction(taskId: string): Promise<TaskStatusResponse> {
-  const response = await fetch(`${BACKEND_URL}/tasks/${encodeURIComponent(taskId)}`, {
+  const { backendUrl, headers } = await getAuthContext(true);
+  const response = await fetch(`${backendUrl}/tasks/${encodeURIComponent(taskId)}`, {
     method: "GET",
-    headers: await getSecureHeaders(),
+    headers,
     cache: "no-store",
   });
 
@@ -202,9 +212,10 @@ export async function checkTaskStatusAction(taskId: string): Promise<TaskStatusR
 }
 
 export async function runAnalysisAction(request: QueryRequest): Promise<QueryResponse> {
-  const response = await fetch(`${BACKEND_URL}/analyze`, {
+  const { backendUrl, headers } = await getAuthContext(true);
+  const response = await fetch(`${backendUrl}/analyze`, {
     method: "POST",
-    headers: await getSecureHeaders(),
+    headers,
     body: JSON.stringify(request),
   });
 
@@ -218,8 +229,8 @@ export async function runAnalysisAction(request: QueryRequest): Promise<QueryRes
 
 export async function getDocumentsAction() {
   try {
-    const { headers, userId } = await getAuthContext(true);
-    const response = await fetch(`${BACKEND_URL}/documents/`, {
+    const { backendUrl, headers, userId } = await getAuthContext(true);
+    const response = await fetch(`${backendUrl}/documents/`, {
       method: "GET",
       headers,
       cache: "no-store",
@@ -234,8 +245,6 @@ export async function getDocumentsAction() {
     else if (data?.documents && Array.isArray(data.documents)) list = data.documents;
     else if (data?.data && Array.isArray(data.data)) list = data.data;
     else if (data?.items && Array.isArray(data.items)) list = data.items;
-
-    if (!userId) return list;
 
     return list.map((doc) => ({
       ...doc,
@@ -275,8 +284,8 @@ export async function getPaginatedDocumentsAction(
       qs.set("search", params.search.trim());
     }
 
-    const { headers, userId } = await getAuthContext(true);
-    const response = await fetch(`${BACKEND_URL}/documents/?${qs.toString()}`, {
+    const { backendUrl, headers, userId } = await getAuthContext(true);
+    const response = await fetch(`${backendUrl}/documents/?${qs.toString()}`, {
       method: "GET",
       headers,
       cache: "no-store",
@@ -288,12 +297,10 @@ export async function getPaginatedDocumentsAction(
     const rawDocs: PaginatedDocumentRecord[] = Array.isArray(data?.documents)
       ? data.documents
       : [];
-    const docs: PaginatedDocumentRecord[] = userId
-      ? rawDocs.map((doc) => ({
-          ...doc,
-          slug: doc.filename ? encodeDocumentSlug(doc.filename, userId) : undefined,
-        }))
-      : rawDocs;
+    const docs: PaginatedDocumentRecord[] = rawDocs.map((doc) => ({
+      ...doc,
+      slug: doc.filename ? encodeDocumentSlug(doc.filename, userId) : undefined,
+    }));
 
     const total = typeof data?.total === "number" ? data.total : docs.length;
     const totalPages =
@@ -327,9 +334,10 @@ export async function getPaginatedDocumentsAction(
 }
 
 export async function deleteDocumentAction(filename: string) {
-  const response = await fetch(`${BACKEND_URL}/documents/${encodeURIComponent(filename)}`, {
+  const { backendUrl, headers } = await getAuthContext(true);
+  const response = await fetch(`${backendUrl}/documents/${encodeURIComponent(filename)}`, {
     method: "DELETE",
-    headers: await getSecureHeaders(),
+    headers,
   });
 
   if (!response.ok) {
@@ -346,11 +354,12 @@ export async function getAnalysisHistoryAction(
   if (!documentId) return { thread_id: null, messages: [] };
 
   try {
+    const { backendUrl, headers } = await getAuthContext(true);
     const response = await fetch(
-      `${BACKEND_URL}/analyze/history?document_id=${encodeURIComponent(documentId)}`,
+      `${backendUrl}/analyze/history?document_id=${encodeURIComponent(documentId)}`,
       {
         method: "GET",
-        headers: await getSecureHeaders(),
+        headers,
         cache: "no-store",
       }
     );

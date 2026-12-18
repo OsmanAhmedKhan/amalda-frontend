@@ -6,11 +6,16 @@ const ADMIN_COOKIE_NAME = "amalda_admin_session";
 const SESSION_TTL_MS = 30 * 60 * 1000; // 30-minute strict admin window
 
 function getSigningSecret(): string {
-  return (
+  const secret =
     process.env.AMALDA_ADMIN_SECRET ||
-    process.env.AMALDA_BACKEND_API_KEY ||
-    "amalda_secure_api_key_2026"
-  );
+    process.env.AMALDA_SLUG_SECRET ||
+    process.env.AMALDA_BACKEND_API_KEY;
+
+  if (!secret) {
+    throw new Error("Server configuration error: missing admin signing secret.");
+  }
+
+  return secret;
 }
 
 function sign(payload: string): string {
@@ -32,10 +37,8 @@ export async function issueAdminSessionCookie(email: string): Promise<void> {
   const token = `${payload}|${signature}`;
 
   const cookieStore = await cookies();
-  // Clean up any legacy /admin-scoped cookie before issuing the root-scoped cookie
   cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/admin" });
 
-  // Ephemeral browser-session cookie (no maxAge) — sent to both /admin and /api/admin/*
   cookieStore.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -51,23 +54,27 @@ export async function clearAdminSessionCookie(): Promise<void> {
 }
 
 export async function hasValidAdminSession(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const raw = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  if (!raw) return false;
+  try {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+    if (!raw) return false;
 
-  const parts = raw.split("|");
-  if (parts.length !== 3) return false;
+    const parts = raw.split("|");
+    if (parts.length !== 3) return false;
 
-  const [email, expStr, providedSig] = parts;
-  if (email !== ROOT_ADMIN_EMAIL) return false;
+    const [email, expStr, providedSig] = parts;
+    if (email !== ROOT_ADMIN_EMAIL) return false;
 
-  const expiresAt = Number(expStr);
-  if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) return false;
+    const expiresAt = Number(expStr);
+    if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) return false;
 
-  const expectedSig = sign(`${email}|${expStr}`);
-  const providedBuf = Buffer.from(providedSig, "utf8");
-  const expectedBuf = Buffer.from(expectedSig, "utf8");
+    const expectedSig = sign(`${email}|${expStr}`);
+    const providedBuf = Buffer.from(providedSig, "utf8");
+    const expectedBuf = Buffer.from(expectedSig, "utf8");
 
-  if (providedBuf.length !== expectedBuf.length) return false;
-  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+    if (providedBuf.length !== expectedBuf.length) return false;
+    return crypto.timingSafeEqual(providedBuf, expectedBuf);
+  } catch {
+    return false;
+  }
 }

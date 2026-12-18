@@ -10,10 +10,18 @@ import {
   hasValidAdminSession,
 } from "@/lib/admin-session";
 
-const BACKEND_URL = (
-  process.env.AMALDA_BACKEND_URL || "https://amalda-backend.onrender.com/api/v1"
-).replace(/\/$/, "");
-const API_KEY = process.env.AMALDA_BACKEND_API_KEY || "amalda_secure_api_key_2026";
+function getAdminBackendConfig() {
+  const backendUrl = (
+    process.env.AMALDA_BACKEND_URL || "https://amalda-backend.onrender.com/api/v1"
+  ).replace(/\/$/, "");
+  const apiKey = process.env.AMALDA_BACKEND_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("Server configuration error: missing AMALDA_BACKEND_API_KEY.");
+  }
+
+  return { backendUrl, apiKey };
+}
 
 export type AdminAuthState = {
   step?: "credentials" | "otp";
@@ -165,26 +173,32 @@ export async function adminLockConsole() {
   redirect("/admin/login");
 }
 
-async function getAdminBackendHeaders(): Promise<Record<string, string>> {
+async function getAdminBackendHeaders(): Promise<{
+  backendUrl: string;
+  headers: Record<string, string>;
+}> {
   const sessionValid = await hasValidAdminSession();
   if (!sessionValid) {
     throw new Error("Admin session expired. Please re-authenticate.");
   }
 
+  const { backendUrl, apiKey } = getAdminBackendConfig();
+
   const supabase = await createClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
+  const [
+    {
+      data: { user },
+      error: userError,
+    },
+    {
+      data: { session },
+    },
+  ] = await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
 
   if (userError || !user || user.email?.toLowerCase() !== ROOT_ADMIN_EMAIL) {
     await clearAdminSessionCookie();
     throw new Error("Root administrator verification failed.");
   }
-
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
 
   if (!session?.access_token) {
     await clearAdminSessionCookie();
@@ -192,15 +206,18 @@ async function getAdminBackendHeaders(): Promise<Record<string, string>> {
   }
 
   return {
-    "X-API-Key": API_KEY,
-    Authorization: `Bearer ${session.access_token}`,
-    "Content-Type": "application/json",
+    backendUrl,
+    headers: {
+      "X-API-Key": apiKey,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
   };
 }
 
 export async function getAdminOverviewAction(): Promise<AdminOverviewData> {
-  const headers = await getAdminBackendHeaders();
-  const res = await fetch(`${BACKEND_URL}/admin/overview`, {
+  const { backendUrl, headers } = await getAdminBackendHeaders();
+  const res = await fetch(`${backendUrl}/admin/overview`, {
     method: "GET",
     headers,
     cache: "no-store",
@@ -215,8 +232,8 @@ export async function getAdminOverviewAction(): Promise<AdminOverviewData> {
 }
 
 export async function adminHardDeleteDocumentAction(docId: number) {
-  const headers = await getAdminBackendHeaders();
-  const res = await fetch(`${BACKEND_URL}/admin/documents/${docId}`, {
+  const { backendUrl, headers } = await getAdminBackendHeaders();
+  const res = await fetch(`${backendUrl}/admin/documents/${docId}`, {
     method: "DELETE",
     headers,
     cache: "no-store",
@@ -232,9 +249,9 @@ export async function adminHardDeleteDocumentAction(docId: number) {
 }
 
 export async function adminHardDeleteUserAction(userId: string) {
-  const headers = await getAdminBackendHeaders();
+  const { backendUrl, headers } = await getAdminBackendHeaders();
   const res = await fetch(
-    `${BACKEND_URL}/admin/users/${encodeURIComponent(userId)}`,
+    `${backendUrl}/admin/users/${encodeURIComponent(userId)}`,
     {
       method: "DELETE",
       headers,

@@ -5,10 +5,10 @@ const IV_LENGTH = 12;
 const AUTH_TAG_LENGTH = 16;
 
 function getMasterKey(): Buffer {
-  const secret =
-    process.env.AMALDA_SLUG_SECRET ||
-    process.env.AMALDA_BACKEND_API_KEY ||
-    "amalda_enterprise_slug_secret_2026";
+  const secret = process.env.AMALDA_SLUG_SECRET || process.env.AMALDA_BACKEND_API_KEY;
+  if (!secret) {
+    throw new Error("Server configuration error: missing AMALDA_SLUG_SECRET.");
+  }
   return crypto.createHash("sha256").update(secret, "utf8").digest();
 }
 
