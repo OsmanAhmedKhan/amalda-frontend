@@ -4,6 +4,8 @@ import { hasValidAdminSession, ROOT_ADMIN_EMAIL } from "@/lib/admin-session";
 
 export const dynamic = "force-dynamic";
 
+const MAX_INLINE_FILE_BYTES = 25 * 1024 * 1024; // 25 MB safety cap for Worker 128 MB memory limit
+
 function detectMimeType(filename: string, backendContentType: string | null): string {
   const lower = filename.toLowerCase();
   if (lower.endsWith(".pdf")) return "application/pdf";
@@ -38,7 +40,14 @@ export async function GET(req: Request) {
   const BACKEND_URL = (
     process.env.AMALDA_BACKEND_URL || "https://amalda-backend.onrender.com/api/v1"
   ).replace(/\/$/, "");
-  const API_KEY = process.env.AMALDA_BACKEND_API_KEY || "amalda_secure_api_key_2026";
+  const API_KEY = process.env.AMALDA_BACKEND_API_KEY;
+
+  if (!API_KEY) {
+    return NextResponse.json(
+      { error: "Server configuration error: missing backend API key." },
+      { status: 500 }
+    );
+  }
 
   const headers: Record<string, string> = {
     "X-API-Key": API_KEY,
@@ -46,18 +55,19 @@ export async function GET(req: Request) {
 
   try {
     const supabase = await createClient();
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
+    const [
+      {
+        data: { user },
+        error: userError,
+      },
+      {
+        data: { session },
+      },
+    ] = await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
 
     if (userError || !user || user.email?.toLowerCase() !== ROOT_ADMIN_EMAIL) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
-
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
 
     if (!session?.access_token) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -74,6 +84,7 @@ export async function GET(req: Request) {
       method: "GET",
       headers,
       cache: "no-store",
+      signal: req.signal,
     });
 
     if (!response.ok) {
@@ -84,8 +95,23 @@ export async function GET(req: Request) {
       );
     }
 
+    const contentLength = Number(response.headers.get("content-length") || 0);
+    if (contentLength > MAX_INLINE_FILE_BYTES) {
+      return NextResponse.json(
+        { error: "Document exceeds maximum inline preview size (25 MB)." },
+        { status: 413 }
+      );
+    }
+
     const mimeType = detectMimeType(filename, response.headers.get("content-type"));
     const arrayBuffer = await response.arrayBuffer();
+    if (arrayBuffer.byteLength > MAX_INLINE_FILE_BYTES) {
+      return NextResponse.json(
+        { error: "Document exceeds maximum inline preview size (25 MB)." },
+        { status: 413 }
+      );
+    }
+
     const base64Data = Buffer.from(arrayBuffer).toString("base64");
 
     const needsTextPreview =
@@ -102,7 +128,7 @@ export async function GET(req: Request) {
       try {
         const chunksRes = await fetch(
           `${BACKEND_URL}/admin/documents/${encodeURIComponent(docId)}/chunks`,
-          { method: "GET", headers, cache: "no-store" }
+          { method: "GET", headers, cache: "no-store", signal: req.signal }
         );
         if (chunksRes.ok) {
           const chunksJson = await chunksRes.json();
@@ -134,13 +160,23 @@ export async function GET(req: Request) {
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      fileData: base64Data,
-      mimeType,
-      extractedPages,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        fileData: base64Data,
+        mimeType,
+        extractedPages,
+      },
+      {
+        headers: {
+          "Cache-Control": "private, no-store",
+        },
+      }
+    );
   } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      return new NextResponse(null, { status: 499 });
+    }
     console.error("[Admin File Proxy] Error:", error);
     return NextResponse.json({ error: "Failed to load document" }, { status: 500 });
   }
