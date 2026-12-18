@@ -1,10 +1,45 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const protectedRoutes = ["/dashboard", "/documents", "/upload", "/analyze", "/analysis", "/settings"];
+const protectedRoutes = [
+  "/dashboard",
+  "/documents",
+  "/upload",
+  "/analyze",
+  "/analysis",
+  "/settings",
+];
 const authRoutes = ["/login", "/signup"];
 
+function hasSupabaseAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some(
+      (cookie) =>
+        cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token")
+    );
+}
+
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isProtectedRoute = protectedRoutes.some((route) =>
+    pathname.startsWith(route)
+  );
+  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
+
+  // Never intercept Server Action POST requests with an HTTP redirect,
+  // as Next.js expects an RSC flight payload from Server Actions.
+  const isServerAction =
+    request.method !== "GET" || request.headers.has("next-action");
+
+  // Fast-path: no Supabase session cookie present -> skip Supabase client & network call (0 ms CPU)
+  if (!hasSupabaseAuthCookie(request)) {
+    if (isProtectedRoute && !isServerAction) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -37,17 +72,9 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Never intercept Server Action POST requests with an HTTP redirect,
-  // as Next.js expects an RSC flight payload from Server Actions.
-  const isServerAction =
-    request.method !== "GET" || request.headers.has("next-action");
   if (isServerAction) {
     return supabaseResponse;
   }
-
-  const { pathname } = request.nextUrl;
-  const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
-  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
 
   if (isProtectedRoute && !user) {
     return NextResponse.redirect(new URL("/login", request.url));
@@ -61,5 +88,14 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    "/dashboard/:path*",
+    "/documents/:path*",
+    "/upload/:path*",
+    "/analyze/:path*",
+    "/analysis/:path*",
+    "/settings/:path*",
+    "/login",
+    "/signup",
+  ],
 };
