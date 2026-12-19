@@ -160,7 +160,7 @@ function LazyPdfPage({
           loading={
             <div
               style={{ width: `${renderedWidth}px`, height: `${estimatedHeight}px` }}
-              className="p-8 bg-white flex flex-col gap-4"
+              className="p-6 sm:p-8 bg-white flex flex-col gap-4"
             >
               <Skeleton className="h-5 w-1/2" />
               <Skeleton className="h-3 w-full" />
@@ -170,7 +170,7 @@ function LazyPdfPage({
           }
         />
       ) : (
-        <div className="w-full h-full p-8 bg-white flex flex-col justify-between">
+        <div className="w-full h-full p-6 sm:p-8 bg-white flex flex-col justify-between">
           <div className="space-y-3">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-3 w-full" />
@@ -216,8 +216,8 @@ export default function CustomDocumentViewer({
 
     const updateWidth = () => {
       if (el.clientWidth <= 0) return;
-      const horizontalPadding = window.innerWidth < 640 ? 8 : 24;
-      const nextWidth = Math.max(280, Math.floor(el.clientWidth - horizontalPadding));
+      const horizontalPadding = window.innerWidth < 640 ? 16 : 32;
+      const nextWidth = Math.max(240, Math.floor(el.clientWidth - horizontalPadding));
       setContainerWidth(nextWidth);
     };
 
@@ -290,7 +290,7 @@ export default function CustomDocumentViewer({
     return textItem.str;
   };
 
-  const effectiveBaseWidth = containerWidth > 0 ? containerWidth : 640;
+  const effectiveBaseWidth = containerWidth > 0 ? containerWidth : 300;
   const renderedWidth = Math.floor(effectiveBaseWidth * zoom);
   const totalDisplayPages = isPdf
     ? numPages || "-"
@@ -300,12 +300,12 @@ export default function CustomDocumentViewer({
   const pdfObserverMargin = isConstrained ? "200px 0px" : "600px 0px";
 
   return (
-    <div className="absolute inset-0 flex flex-col bg-[#525659]">
+    <div className="absolute inset-0 flex flex-col bg-[#525659] w-full h-full overflow-hidden">
       {/* Universal Toolbar */}
-      <div className="bg-[#323639] text-white py-2 px-2.5 sm:px-4 flex items-center justify-between gap-2 shadow-md z-10 shrink-0 border-b border-[#202124]">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="flex items-center bg-[#171717] px-2.5 py-1 border border-[#404040] shrink-0">
-            <span className="text-[11px] font-mono text-gray-200 whitespace-nowrap tabular-nums">
+      <div className="bg-[#323639] text-white py-2 px-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2 shadow-md z-10 shrink-0 border-b border-[#202124]">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+          <div className="flex items-center bg-[#171717] px-2 sm:px-2.5 py-1 border border-[#404040] shrink-0">
+            <span className="text-[10px] sm:text-[11px] font-mono text-gray-200 whitespace-nowrap tabular-nums">
               Page {scrolledPage} <span className="text-gray-500">/</span> {totalDisplayPages}
             </span>
           </div>
@@ -316,7 +316,7 @@ export default function CustomDocumentViewer({
                 type="button"
                 aria-label="Zoom out"
                 onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.15).toFixed(2)))}
-                className="p-1.5 text-gray-300 hover:text-white hover:bg-[#2A2D30] transition-colors"
+                className="p-1.5 sm:p-1.5 text-gray-300 hover:text-white hover:bg-[#2A2D30] transition-colors cursor-pointer"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -324,7 +324,7 @@ export default function CustomDocumentViewer({
                 type="button"
                 aria-label="Reset to fit width"
                 onClick={() => setZoom(1)}
-                className="px-2 py-1 text-[10px] font-mono text-gray-200 hover:text-white border-x border-[#404040] tabular-nums"
+                className="px-1.5 sm:px-2 py-1 text-[10px] font-mono text-gray-200 hover:text-white border-x border-[#404040] tabular-nums cursor-pointer"
               >
                 {Math.round(zoom * 100)}%
               </button>
@@ -332,7 +332,7 @@ export default function CustomDocumentViewer({
                 type="button"
                 aria-label="Zoom in"
                 onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))}
-                className="p-1.5 text-gray-300 hover:text-white hover:bg-[#2A2D30] transition-colors"
+                className="p-1.5 sm:p-1.5 text-gray-300 hover:text-white hover:bg-[#2A2D30] transition-colors cursor-pointer"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
@@ -342,7 +342,7 @@ export default function CustomDocumentViewer({
                   aria-label="Fit to width"
                   title="Fit to width"
                   onClick={() => setZoom(1)}
-                  className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-gray-200 hover:text-white hover:bg-[#2A2D30] border-l border-[#404040] inline-flex items-center gap-1 transition-colors"
+                  className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-gray-200 hover:text-white hover:bg-[#2A2D30] border-l border-[#404040] inline-flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Maximize2 className="w-3 h-3" />
                   <span className="hidden min-[380px]:inline">Fit</span>
@@ -352,14 +352,14 @@ export default function CustomDocumentViewer({
           )}
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {!isPdf && (
             <a
               href={fileUrl}
               download={filename}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#171717] hover:bg-[#2A2D30] border border-[#404040] text-[10px] font-bold uppercase tracking-widest text-gray-200 hover:text-white transition-colors"
             >
-              <Download className="w-3 h-3" />
+              <Download className="w-3 h-3 shrink-0" />
               <span>Original</span>
             </a>
           )}
@@ -373,7 +373,7 @@ export default function CustomDocumentViewer({
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-auto p-2 sm:p-4 bg-[#525659]"
+        className="flex-1 overflow-auto overscroll-contain touch-pan-x touch-pan-y p-2 sm:p-4 bg-[#525659]"
       >
         {isPdf ? (
           <div className="w-max min-w-full flex flex-col items-center">
@@ -381,7 +381,7 @@ export default function CustomDocumentViewer({
               file={fileUrl}
               onLoadSuccess={({ numPages }) => setNumPages(numPages)}
               loading={
-                <div className="w-full max-w-md bg-white border border-[#D1D1D6] p-8 mt-6 space-y-4">
+                <div className="w-full max-w-md bg-white border border-[#D1D1D6] p-6 sm:p-8 mt-6 space-y-4">
                   <Skeleton className="h-5 w-2/3" />
                   <Skeleton className="h-3 w-full" />
                   <Skeleton className="h-3 w-11/12" />
@@ -428,11 +428,12 @@ export default function CustomDocumentViewer({
         ) : (
           <div className="max-w-3xl mx-auto flex flex-col gap-4 pb-8">
             {extractedPages.length === 0 ? (
-              <div className="bg-white p-8 shadow-md text-center">
+              <div className="bg-white p-6 sm:p-8 shadow-md text-center">
                 <FileText className="w-8 h-8 text-gray-400 mx-auto mb-3" />
-                <p className="text-sm font-bold text-gray-900">{filename}</p>
+                <p className="text-sm font-bold text-gray-900 break-words">{filename}</p>
                 <p className="text-xs text-gray-500 mt-1 mb-4">
-                  Text preview is still indexing or unavailable. You can download the original file above.
+                  Text preview is still indexing or unavailable. You can download the original file
+                  above.
                 </p>
               </div>
             ) : (
@@ -444,12 +445,12 @@ export default function CustomDocumentViewer({
                     ref={(el) => {
                       pageRefs.current[pg.pageNumber] = el;
                     }}
-                    className={`bg-white shadow-[0_4px_15px_rgba(0,0,0,0.35)] p-5 sm:p-8 text-gray-900 transition-all duration-500 ${
+                    className={`bg-white shadow-[0_4px_15px_rgba(0,0,0,0.35)] p-4 sm:p-8 text-gray-900 transition-all duration-500 ${
                       isPulsing ? "ring-4 ring-[#F59E0B]" : ""
                     }`}
                   >
-                    <div className="flex items-center justify-between border-b border-gray-200 pb-2.5 mb-4">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                    <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-2.5 mb-4">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 shrink-0">
                         Section / Page {pg.pageNumber}
                       </span>
                       <span className="text-[10px] font-mono text-gray-400 truncate max-w-[60%]">

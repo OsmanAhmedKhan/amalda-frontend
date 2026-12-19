@@ -13,8 +13,10 @@ export function Header() {
 
   useEffect(() => {
     if (!isMenuOpen) return;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenPath(null);
@@ -22,7 +24,8 @@ export function Header() {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [isMenuOpen]);
@@ -34,7 +37,7 @@ export function Header() {
 
   const getMobileLinkStyle = (path: string) => {
     const isActive = pathname === path;
-    return `px-6 sm:px-8 py-5 text-[11px] font-bold uppercase tracking-widest block transition-colors ${
+    return `px-5 sm:px-8 py-4 sm:py-5 text-[11px] font-bold uppercase tracking-widest block transition-colors ${
       isActive
         ? "text-[#000000] border-b-2 border-[#000000] bg-[#EBEBEF]/60"
         : "text-[#666666] border-b border-[#D1D1D6]/50 hover:bg-[#EBEBEF] hover:text-[#000000]"
@@ -43,15 +46,18 @@ export function Header() {
 
   return (
     <>
-      <header className="bg-[#F4F4F6]/95 backdrop-blur-md border-b border-[#D1D1D6] sticky top-0 z-40 transition-colors">
-        <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 py-3 sm:py-4 max-w-7xl mx-auto">
+      <header className="w-full bg-[#F4F4F6] md:bg-[#F4F4F6]/95 md:backdrop-blur-md border-b border-[#D1D1D6] sticky top-0 z-40 transition-colors">
+        <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 py-2.5 sm:py-4 max-w-7xl mx-auto">
           <Link
             href="/"
             prefetch={false}
             className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:opacity-80 transition-opacity shrink-0"
           >
             <div className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 bg-[#000000] flex items-center justify-center shrink-0">
-              <Scale className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-[#F4F4F6]" strokeWidth={2} />
+              <Scale
+                className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-[#F4F4F6]"
+                strokeWidth={2}
+              />
             </div>
             <span className="font-bold text-sm sm:text-base md:text-lg tracking-tight text-[#000000] whitespace-nowrap">
               AMALDA LEGAL
@@ -91,7 +97,7 @@ export function Header() {
             type="button"
             aria-label="Open menu"
             aria-expanded={isMenuOpen}
-            className="md:hidden text-[#000000] p-2 -mr-2 hover:bg-[#EBEBEF] transition-colors"
+            className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 text-[#000000] hover:bg-[#EBEBEF] active:bg-[#E2E2E8] transition-colors cursor-pointer"
             onClick={() => setIsMenuOpen(true)}
           >
             <Menu className="w-5 h-5" />
@@ -100,8 +106,13 @@ export function Header() {
       </header>
 
       {isMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-[100] bg-[#F4F4F6] flex flex-col h-[100dvh]">
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#D1D1D6] bg-[#F4F4F6] shrink-0">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation"
+          className="md:hidden fixed inset-0 z-[100] w-full h-[100dvh] bg-[#F4F4F6] flex flex-col overscroll-contain"
+        >
+          <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 sm:py-4 border-b border-[#D1D1D6] bg-[#F4F4F6] shrink-0">
             <Link
               href="/"
               prefetch={false}
@@ -119,14 +130,14 @@ export function Header() {
             <button
               type="button"
               aria-label="Close menu"
-              className="text-[#000000] p-2 -mr-2 hover:bg-[#EBEBEF] transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 text-[#000000] hover:bg-[#EBEBEF] active:bg-[#E2E2E8] transition-colors cursor-pointer"
               onClick={() => setIsMenuOpen(false)}
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="flex-1 flex flex-col justify-between overflow-y-auto bg-[#F4F4F6]">
+          <div className="flex-1 flex flex-col justify-between overflow-y-auto overscroll-contain bg-[#F4F4F6] min-h-0">
             <nav className="flex flex-col pt-2">
               <Link
                 href="/how-it-works"
@@ -154,12 +165,12 @@ export function Header() {
               </Link>
             </nav>
 
-            <div className="flex flex-col px-6 sm:px-8 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] gap-3 mt-auto bg-[#F4F4F6]">
+            <div className="flex flex-col px-5 sm:px-8 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] gap-3 mt-auto bg-[#F4F4F6]">
               <Link
                 href="/login"
                 prefetch={false}
                 onClick={() => setIsMenuOpen(false)}
-                className="w-full border border-[#D1D1D6] text-[#000000] bg-[#FFFFFF] px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-center hover:border-[#000000] transition-colors shadow-sm block"
+                className="w-full min-h-[44px] inline-flex items-center justify-center border border-[#D1D1D6] text-[#000000] bg-[#FFFFFF] px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-center hover:border-[#000000] active:bg-[#F4F4F6] transition-colors shadow-sm"
               >
                 Log In
               </Link>
@@ -167,7 +178,7 @@ export function Header() {
                 href="/signup"
                 prefetch={false}
                 onClick={() => setIsMenuOpen(false)}
-                className="w-full bg-[#000000] text-[#F4F4F6] px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-center hover:bg-[#333333] transition-colors shadow-sm block"
+                className="w-full min-h-[44px] inline-flex items-center justify-center bg-[#000000] text-[#F4F4F6] px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-center hover:bg-[#333333] active:bg-[#1A1A1A] transition-colors shadow-sm"
               >
                 Start for Free
               </Link>
