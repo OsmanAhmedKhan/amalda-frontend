@@ -9,9 +9,8 @@ import {
   ZoomOut,
   Maximize2,
   Download,
+  ExternalLink,
   FileText,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { useNetworkProfile } from "@/hooks/useNetworkProfile";
 import { Skeleton } from "@/components/Skeleton";
@@ -212,19 +211,56 @@ export default function CustomDocumentViewer({
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth < 768 : false
   );
+  const [mobilePdfPages, setMobilePdfPages] = useState<ExtractedPage[]>([]);
+  const [isLoadingMobilePages, setIsLoadingMobilePages] = useState<boolean>(false);
 
   const pageRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const isPdf = mimeType === "application/pdf";
+  const useMobileTextReader = isMobileViewport && isPdf;
   const isBrowserImage =
     mimeType === "image/png" || mimeType === "image/jpeg" || mimeType === "image/webp";
+
+  const activeTextPages = useMobileTextReader ? mobilePdfPages : extractedPages;
 
   useEffect(() => {
     const checkViewport = () => setIsMobileViewport(window.innerWidth < 768);
     window.addEventListener("resize", checkViewport);
     return () => window.removeEventListener("resize", checkViewport);
   }, []);
+
+  // On mobile PDFs, fetch lightweight extracted text pages instead of mounting pdf.js
+  useEffect(() => {
+    if (!useMobileTextReader || !filename) return;
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const loadMobileChunks = async () => {
+      setIsLoadingMobilePages(true);
+      try {
+        const res = await fetch(
+          `/api/documents/file?doc=${encodeURIComponent(filename)}&chunks=1`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && Array.isArray(data?.extractedPages)) {
+          setMobilePdfPages(data.extractedPages);
+        }
+      } catch {
+        // Ignore abort / network errors
+      } finally {
+        if (!cancelled) setIsLoadingMobilePages(false);
+      }
+    };
+
+    loadMobileChunks();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [useMobileTextReader, filename]);
 
   useEffect(() => {
     const el = scrollContainerRef.current;
@@ -252,22 +288,6 @@ export default function CustomDocumentViewer({
     if (!targetPage) return;
 
     let clearPulseTimer: ReturnType<typeof setTimeout> | null = null;
-
-    if (isMobileViewport && isPdf) {
-      const mobileTimer = setTimeout(() => {
-        setScrolledPage(targetPage);
-        if (citationPulseId > 0) {
-          setPulsingPage(targetPage);
-          clearPulseTimer = setTimeout(() => setPulsingPage(null), 1800);
-        }
-      }, 0);
-
-      return () => {
-        clearTimeout(mobileTimer);
-        if (clearPulseTimer) clearTimeout(clearPulseTimer);
-      };
-    }
-
     const pageEl = pageRefs.current[targetPage];
     if (!pageEl) return;
 
@@ -290,14 +310,13 @@ export default function CustomDocumentViewer({
       clearTimeout(scrollTimer);
       if (clearPulseTimer) clearTimeout(clearPulseTimer);
     };
-  }, [targetPage, highlightText, citationPulseId, isMobileViewport, isPdf]);
+  }, [targetPage, highlightText, citationPulseId, activeTextPages.length]);
 
   const handleScroll = () => {
-    if (isMobileViewport && isPdf) return;
     if (!scrollContainerRef.current) return;
     const container = scrollContainerRef.current;
     const scrollPosition = container.scrollTop + container.clientHeight / 2;
-    const totalCount = isPdf ? numPages || 1 : extractedPages.length || 1;
+    const totalCount = isPdf && !useMobileTextReader ? numPages || 1 : activeTextPages.length || 1;
 
     let activePage = 1;
     for (let i = 1; i <= totalCount; i++) {
@@ -330,49 +349,26 @@ export default function CustomDocumentViewer({
 
   const effectiveBaseWidth = containerWidth > 0 ? containerWidth : 300;
   const renderedWidth = Math.floor(effectiveBaseWidth * zoom);
-  const totalDisplayPages = isPdf
-    ? numPages || "-"
-    : isBrowserImage
-    ? 1
-    : extractedPages.length || 1;
+  const totalDisplayPages =
+    isPdf && !useMobileTextReader
+      ? numPages || "-"
+      : isBrowserImage
+      ? 1
+      : activeTextPages.length || 1;
   const pdfObserverMargin = isConstrained ? "200px 0px" : "600px 0px";
-  const safeMobilePage = numPages ? Math.min(Math.max(1, scrolledPage), numPages) : 1;
 
   return (
     <div className="absolute inset-0 flex flex-col bg-[#525659] w-full h-full overflow-hidden">
       {/* Universal Toolbar */}
       <div className="bg-[#323639] text-white py-2 px-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2 shadow-md z-10 shrink-0 border-b border-[#202124]">
         <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-          {/* Page indicator (+ mobile Prev/Next controls for single-page PDF mode) */}
           <div className="flex items-center bg-[#171717] border border-[#404040] shrink-0">
-            {isMobileViewport && isPdf && (
-              <button
-                type="button"
-                aria-label="Previous page"
-                disabled={safeMobilePage <= 1}
-                onClick={() => setScrolledPage((p) => Math.max(1, p - 1))}
-                className="p-1.5 text-gray-200 hover:bg-[#2A2D30] disabled:opacity-35 cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-            )}
             <span className="px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-mono text-gray-200 whitespace-nowrap tabular-nums">
               Page {scrolledPage} <span className="text-gray-500">/</span> {totalDisplayPages}
             </span>
-            {isMobileViewport && isPdf && (
-              <button
-                type="button"
-                aria-label="Next page"
-                disabled={!numPages || safeMobilePage >= numPages}
-                onClick={() => setScrolledPage((p) => Math.min(numPages || p, p + 1))}
-                className="p-1.5 text-gray-200 hover:bg-[#2A2D30] disabled:opacity-35 cursor-pointer"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            )}
           </div>
 
-          {(isPdf || isBrowserImage) && (
+          {((isPdf && !useMobileTextReader) || isBrowserImage) && (
             <div className="flex items-center bg-[#171717] border border-[#404040] shrink-0">
               <button
                 type="button"
@@ -415,7 +411,17 @@ export default function CustomDocumentViewer({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {!isPdf && (
+          {useMobileTextReader ? (
+            <a
+              href={fileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#171717] hover:bg-[#2A2D30] border border-[#404040] text-[10px] font-bold uppercase tracking-widest text-gray-200 hover:text-white transition-colors"
+            >
+              <ExternalLink className="w-3 h-3 shrink-0" />
+              <span>Open PDF</span>
+            </a>
+          ) : !isPdf ? (
             <a
               href={fileUrl}
               download={filename}
@@ -424,7 +430,7 @@ export default function CustomDocumentViewer({
               <Download className="w-3 h-3 shrink-0" />
               <span>Original</span>
             </a>
-          )}
+          ) : null}
           <span className="hidden sm:inline text-gray-400 font-bold tracking-widest text-[9px] uppercase truncate">
             AMALDA Secure Viewer
           </span>
@@ -437,7 +443,8 @@ export default function CustomDocumentViewer({
         onScroll={handleScroll}
         className="flex-1 overflow-auto overscroll-contain touch-pan-x touch-pan-y p-2 sm:p-4 bg-[#525659]"
       >
-        {isPdf ? (
+        {isPdf && !useMobileTextReader ? (
+          /* Desktop: full react-pdf canvas viewer */
           <div className="w-max min-w-full flex flex-col items-center">
             <Document
               file={fileUrl}
@@ -452,58 +459,25 @@ export default function CustomDocumentViewer({
               }
             >
               {numPages &&
-                (isMobileViewport ? (
-                  /* Mobile: strictly 1 PDF canvas in RAM at a time */
-                  <div
-                    className={`shadow-[0_4px_15px_rgba(0,0,0,0.45)] mb-3 bg-white relative ${
-                      pulsingPage === safeMobilePage ? "ring-4 ring-[#F59E0B]" : ""
-                    }`}
-                  >
-                    <Page
-                      key={`mobile_page_${safeMobilePage}`}
-                      pageNumber={safeMobilePage}
-                      renderTextLayer={false}
-                      renderAnnotationLayer={false}
-                      devicePixelRatio={1}
-                      width={renderedWidth}
-                      className="bg-white"
-                      loading={
-                        <div
-                          style={{
-                            width: `${renderedWidth}px`,
-                            height: `${Math.round(renderedWidth * 1.294)}px`,
-                          }}
-                          className="p-6 bg-white flex flex-col gap-4"
-                        >
-                          <Skeleton className="h-5 w-1/2" />
-                          <Skeleton className="h-3 w-full" />
-                          <Skeleton className="h-3 w-5/6" />
-                        </div>
-                      }
+                Array.from(new Array(numPages), (_el, index) => {
+                  const pageNum = index + 1;
+                  return (
+                    <LazyPdfPage
+                      key={`page_${pageNum}`}
+                      pageNum={pageNum}
+                      renderedWidth={renderedWidth}
+                      devicePixelRatio={pdfDpr}
+                      isPulsing={pulsingPage === pageNum}
+                      forceMount={Math.abs(pageNum - targetPage) <= 1}
+                      rootMargin={pdfObserverMargin}
+                      scrollRoot={scrollRootEl}
+                      textRenderer={textRenderer}
+                      registerRef={(el) => {
+                        pageRefs.current[pageNum] = el;
+                      }}
                     />
-                  </div>
-                ) : (
-                  /* Desktop: full continuous scroll with lazy page mounting */
-                  Array.from(new Array(numPages), (_el, index) => {
-                    const pageNum = index + 1;
-                    return (
-                      <LazyPdfPage
-                        key={`page_${pageNum}`}
-                        pageNum={pageNum}
-                        renderedWidth={renderedWidth}
-                        devicePixelRatio={pdfDpr}
-                        isPulsing={pulsingPage === pageNum}
-                        forceMount={Math.abs(pageNum - targetPage) <= 1}
-                        rootMargin={pdfObserverMargin}
-                        scrollRoot={scrollRootEl}
-                        textRenderer={textRenderer}
-                        registerRef={(el) => {
-                          pageRefs.current[pageNum] = el;
-                        }}
-                      />
-                    );
-                  })
-                ))}
+                  );
+                })}
             </Document>
           </div>
         ) : isBrowserImage ? (
@@ -521,18 +495,36 @@ export default function CustomDocumentViewer({
             />
           </div>
         ) : (
-          <div className="max-w-3xl mx-auto flex flex-col gap-4 pb-8">
-            {extractedPages.length === 0 ? (
+          /* Mobile PDFs + TXT/DOCX/Office: Lightweight Extracted Text Reader (zero OOM risk) */
+          <div className="max-w-3xl mx-auto flex flex-col gap-3 sm:gap-4 pb-8">
+            {isLoadingMobilePages ? (
+              <div className="bg-white p-5 sm:p-8 shadow-md space-y-3">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-11/12" />
+                <Skeleton className="h-3 w-4/5" />
+              </div>
+            ) : activeTextPages.length === 0 ? (
               <div className="bg-white p-6 sm:p-8 shadow-md text-center">
                 <FileText className="w-8 h-8 text-gray-400 mx-auto mb-3" />
                 <p className="text-sm font-bold text-gray-900 break-words">{filename}</p>
                 <p className="text-xs text-gray-500 mt-1 mb-4">
-                  Text preview is still indexing or unavailable. You can download the original file
-                  above.
+                  Text preview is unavailable for this file. Tap Open PDF above to view it in your
+                  device&apos;s native PDF viewer.
                 </p>
+                {useMobileTextReader && (
+                  <a
+                    href={fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" /> Open Original PDF
+                  </a>
+                )}
               </div>
             ) : (
-              extractedPages.map((pg) => {
+              activeTextPages.map((pg) => {
                 const isPulsing = pulsingPage === pg.pageNumber;
                 return (
                   <div

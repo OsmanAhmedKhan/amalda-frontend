@@ -22,10 +22,52 @@ function detectMimeType(filename: string, backendContentType: string | null): st
   return backendContentType?.split(";")[0].trim() || "application/octet-stream";
 }
 
+async function fetchExtractedPages(
+  backendUrl: string,
+  filename: string,
+  headers: Record<string, string>,
+  signal: AbortSignal
+): Promise<{ pageNumber: number; text: string }[]> {
+  try {
+    const chunksRes = await fetch(
+      `${backendUrl}/documents/${encodeURIComponent(filename)}/chunks`,
+      { method: "GET", headers, cache: "no-store", signal }
+    );
+    if (!chunksRes.ok) return [];
+    const chunksJson = await chunksRes.json();
+    const rawChunks = Array.isArray(chunksJson?.chunks) ? chunksJson.chunks : [];
+    const pageMap = new Map<number, string[]>();
+
+    for (const ch of rawChunks) {
+      const text =
+        typeof ch === "string"
+          ? ch
+          : ch?.content || ch?.text || ch?.document || "";
+      const meta = typeof ch === "object" && ch !== null ? ch.metadata || ch : {};
+      const pageNum = Number(meta?.page_number || meta?.page || 1) || 1;
+      if (text.trim()) {
+        if (!pageMap.has(pageNum)) pageMap.set(pageNum, []);
+        pageMap.get(pageNum)!.push(text.trim());
+      }
+    }
+
+    return Array.from(pageMap.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([pageNumber, parts]) => ({
+        pageNumber,
+        text: parts.join("\n\n"),
+      }));
+  } catch (chunkErr) {
+    console.warn("[File Proxy] Chunk preview fallback skipped:", chunkErr);
+    return [];
+  }
+}
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const filename = searchParams.get("doc");
   const isRaw = searchParams.get("raw") === "1";
+  const isChunksOnly = searchParams.get("chunks") === "1";
 
   if (!filename) {
     return NextResponse.json({ error: "Missing document filename" }, { status: 400 });
@@ -69,6 +111,15 @@ export async function GET(req: Request) {
   }
 
   try {
+    // Lightweight text-only mode for mobile PDF reader (zero binary/canvas RAM)
+    if (isChunksOnly) {
+      const extractedPages = await fetchExtractedPages(BACKEND_URL, filename, headers, req.signal);
+      return NextResponse.json(
+        { success: true, extractedPages },
+        { headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+
     const downloadUrl = `${BACKEND_URL}/documents/${encodeURIComponent(filename)}/download`;
     const response = await fetch(downloadUrl, {
       method: "GET",
@@ -133,39 +184,7 @@ export async function GET(req: Request) {
       const rawText = Buffer.from(arrayBuffer).toString("utf-8");
       extractedPages = [{ pageNumber: 1, text: rawText }];
     } else if (needsTextPreview) {
-      try {
-        const chunksRes = await fetch(
-          `${BACKEND_URL}/documents/${encodeURIComponent(filename)}/chunks`,
-          { method: "GET", headers, cache: "no-store", signal: req.signal }
-        );
-        if (chunksRes.ok) {
-          const chunksJson = await chunksRes.json();
-          const rawChunks = Array.isArray(chunksJson?.chunks) ? chunksJson.chunks : [];
-          const pageMap = new Map<number, string[]>();
-
-          for (const ch of rawChunks) {
-            const text =
-              typeof ch === "string"
-                ? ch
-                : ch?.content || ch?.text || ch?.document || "";
-            const meta = typeof ch === "object" && ch !== null ? ch.metadata || ch : {};
-            const pageNum = Number(meta?.page_number || meta?.page || 1) || 1;
-            if (text.trim()) {
-              if (!pageMap.has(pageNum)) pageMap.set(pageNum, []);
-              pageMap.get(pageNum)!.push(text.trim());
-            }
-          }
-
-          extractedPages = Array.from(pageMap.entries())
-            .sort((a, b) => a[0] - b[0])
-            .map(([pageNumber, parts]) => ({
-              pageNumber,
-              text: parts.join("\n\n"),
-            }));
-        }
-      } catch (chunkErr) {
-        console.warn("[File Proxy] Chunk preview fallback skipped:", chunkErr);
-      }
+      extractedPages = await fetchExtractedPages(BACKEND_URL, filename, headers, req.signal);
     }
 
     return NextResponse.json(
