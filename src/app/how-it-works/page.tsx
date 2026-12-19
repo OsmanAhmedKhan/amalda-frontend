@@ -1,5 +1,7 @@
 import { createPageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 export const metadata = createPageMetadata({
   title: "How It Works — 4-Step AI Contract Review Workflow",
   description:

@@ -1,5 +1,7 @@
 import { createPageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 export const metadata = createPageMetadata({
   title: "Terms of Service",
   description: "Terms of Service governing access to and use of the AMALDA Legal contract review platform.",

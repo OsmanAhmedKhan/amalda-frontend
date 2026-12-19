@@ -1,5 +1,7 @@
 import { createPageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 export const metadata = createPageMetadata({
   title: "Privacy Policy",
   description: "Privacy Policy detailing how AMALDA Legal protects uploaded contracts, account isolation, and permanent deletion rights.",

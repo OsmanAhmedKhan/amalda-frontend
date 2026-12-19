@@ -1,5 +1,7 @@
 import { createPageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 export const metadata = createPageMetadata({
   title: "Legal Disclaimer",
   description: "Important legal disclaimer regarding automated contract analysis on the AMALDA Legal platform.",
