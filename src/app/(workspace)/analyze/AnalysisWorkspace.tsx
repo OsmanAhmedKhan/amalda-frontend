@@ -688,6 +688,13 @@ export default function AnalysisWorkspace({
 
   const [selectedDoc, setSelectedDoc] = useState<string | null>(autoDoc || null);
   const [mobileTab, setMobileTab] = useState<"analysis" | "document">("analysis");
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(false);
+  useEffect(() => {
+    const check = () => setIsDesktopViewport(window.innerWidth >= 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
   const [targetPage, setTargetPage] = useState<number>(1);
   const [highlightText, setHighlightText] = useState<string>("");
   const [citationPulseId, setCitationPulseId] = useState<number>(0);
@@ -1360,7 +1367,7 @@ export default function AnalysisWorkspace({
                   </div>
                 </div>
               </div>
-            ) : pdfBlobUrl ? (
+            ) : pdfBlobUrl && (isDesktopViewport || mobileTab === "document") ? (
               <CustomDocumentViewer
                 fileUrl={pdfBlobUrl}
                 mimeType={fileMimeType}
