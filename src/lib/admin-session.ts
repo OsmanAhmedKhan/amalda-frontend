@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 
 export const ROOT_ADMIN_EMAIL = "gdtotremux@gmail.com";
-const ADMIN_COOKIE_NAME = "amalda_admin_session";
+export const ADMIN_COOKIE_NAME = "amalda_admin_session";
 const SESSION_TTL_MS = 30 * 60 * 1000; // 30-minute strict admin window
 
 function getSigningSecret(): string {
@@ -37,20 +37,26 @@ export async function issueAdminSessionCookie(email: string): Promise<void> {
   const token = `${payload}|${signature}`;
 
   const cookieStore = await cookies();
-  cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/admin" });
-
   cookieStore.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
+    maxAge: Math.floor(SESSION_TTL_MS / 1000),
   });
 }
 
 export async function clearAdminSessionCookie(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/" });
-  cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/admin" });
+  // Single authoritative Path=/ deletion matching issueAdminSessionCookie()
+  cookieStore.set(ADMIN_COOKIE_NAME, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: 0,
+    expires: new Date(0),
+  });
 }
 
 export async function hasValidAdminSession(): Promise<boolean> {

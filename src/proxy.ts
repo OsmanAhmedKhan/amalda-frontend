@@ -10,6 +10,7 @@ const protectedRoutes = [
   "/settings",
 ];
 const authRoutes = ["/login", "/signup"];
+const ADMIN_COOKIE_NAME = "amalda_admin_session";
 
 function hasSupabaseAuthCookie(request: NextRequest): boolean {
   return request.cookies
@@ -20,17 +21,40 @@ function hasSupabaseAuthCookie(request: NextRequest): boolean {
     );
 }
 
+function applyNoStoreHeaders(response: NextResponse): NextResponse {
+  response.headers.set(
+    "Cache-Control",
+    "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+  );
+  response.headers.set("Pragma", "no-cache");
+  response.headers.set("Expires", "0");
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const isServerAction =
+    request.method !== "GET" || request.headers.has("next-action");
+
+  // Strict edge guard + no-store headers for /admin routes
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const isAdminLogin =
+      pathname === "/admin/login" || pathname.startsWith("/admin/login/");
+    if (!isAdminLogin && !isServerAction) {
+      const hasAdminCookie = Boolean(request.cookies.get(ADMIN_COOKIE_NAME)?.value);
+      if (!hasAdminCookie) {
+        return applyNoStoreHeaders(
+          NextResponse.redirect(new URL("/admin/login", request.url))
+        );
+      }
+    }
+    return applyNoStoreHeaders(NextResponse.next({ request }));
+  }
+
   const isProtectedRoute = protectedRoutes.some((route) =>
     pathname.startsWith(route)
   );
   const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
-
-  // Never intercept Server Action POST requests with an HTTP redirect,
-  // as Next.js expects an RSC flight payload from Server Actions.
-  const isServerAction =
-    request.method !== "GET" || request.headers.has("next-action");
 
   // Fast-path: no Supabase session cookie present -> skip Supabase client & network call (0 ms CPU)
   if (!hasSupabaseAuthCookie(request)) {
@@ -89,6 +113,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/admin/:path*",
     "/dashboard/:path*",
     "/documents/:path*",
     "/upload/:path*",

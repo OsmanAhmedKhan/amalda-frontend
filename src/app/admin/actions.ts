@@ -170,6 +170,13 @@ export async function adminResendOtp(): Promise<{ error?: string; success?: stri
 
 export async function adminLockConsole() {
   await clearAdminSessionCookie();
+  try {
+    const supabase = await createClient();
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    // Ignore sign-out errors during lock
+  }
+  revalidatePath("/admin");
   redirect("/admin/login");
 }
 

@@ -6,7 +6,6 @@ import {
   getAdminOverviewAction,
   adminHardDeleteDocumentAction,
   adminHardDeleteUserAction,
-  adminLockConsole,
   type AdminOverviewData,
   type AdminUserRecord,
   type AdminDocumentRecord,
@@ -91,6 +90,7 @@ export default function AdminConsoleClient({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLocking, setIsLocking] = useState(false);
 
   // Secure Document Viewer Drawer state
   const [viewingDoc, setViewingDoc] = useState<AdminDocumentRecord | null>(null);
@@ -107,6 +107,17 @@ export default function AdminConsoleClient({
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
+
+  // Prevent browser Back-Forward Cache (BFCache) from displaying a locked session
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
 
   // Lock background scroll when viewer drawer or modal is open
   useEffect(() => {
@@ -155,11 +166,11 @@ export default function AdminConsoleClient({
 
         const mime = json.mimeType || "application/pdf";
         const byteChars = atob(json.fileData);
-        const byteNums = new Array(byteChars.length);
+        const bytes = new Uint8Array(byteChars.length);
         for (let i = 0; i < byteChars.length; i++) {
-          byteNums[i] = byteChars.charCodeAt(i);
+          bytes[i] = byteChars.charCodeAt(i);
         }
-        const blob = new Blob([new Uint8Array(byteNums)], { type: mime });
+        const blob = new Blob([bytes], { type: mime });
         objectUrl = URL.createObjectURL(blob);
 
         if (!isCancelled) {
@@ -183,6 +194,22 @@ export default function AdminConsoleClient({
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [viewingDoc]);
+
+  const handleLock = async () => {
+    if (isLocking) return;
+    setIsLocking(true);
+    try {
+      await fetch("/api/admin/lock", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+    } catch {
+      // Proceed to hard redirect even if network request fails
+    } finally {
+      window.location.replace("/admin/login");
+    }
+  };
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -311,7 +338,7 @@ export default function AdminConsoleClient({
           <button
             type="button"
             onClick={handleRefresh}
-            disabled={isRefreshing}
+            disabled={isRefreshing || isLocking}
             aria-label="Refresh data"
             className="h-9 px-2.5 sm:px-3 bg-[#18181D] hover:bg-[#27272F] border border-[#2C2C35] text-xs font-medium text-[#FFFFFF] inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
           >
@@ -319,15 +346,19 @@ export default function AdminConsoleClient({
             <span className="hidden sm:inline">Refresh</span>
           </button>
 
-          <form action={adminLockConsole}>
-            <button
-              type="submit"
-              className="h-9 px-3 sm:px-3.5 bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
+          <button
+            type="button"
+            onClick={handleLock}
+            disabled={isLocking}
+            className="h-9 px-3 sm:px-3.5 bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {isLocking ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
               <Lock className="w-3.5 h-3.5" />
-              <span>Lock</span>
-            </button>
-          </form>
+            )}
+            <span>{isLocking ? "Locking..." : "Lock"}</span>
+          </button>
         </div>
       </header>
 
