@@ -32,7 +32,7 @@ export default function NotFound() {
       </header>
 
       {/* Center Stage */}
-      <main className="relative z-10 flex-1 w-full flex items-center justify-center px-4 sm:px-10 py-10 sm:py-16">
+      <main className="relative z-10 flex-1 w-full flex items-start sm:items-center justify-center px-4 sm:px-10 pt-14 pb-10 sm:py-16">
         <div className="w-full max-w-lg text-center flex flex-col items-center">
           <span className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#8E8E93] mb-4 sm:mb-5">
             404

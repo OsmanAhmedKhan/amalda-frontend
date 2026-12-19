@@ -183,11 +183,11 @@ export default function CookieConsentGate() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="amalda-consent-title"
-      className="fixed inset-0 z-[9999] w-full h-[100dvh] bg-[#080808]/85 flex items-center justify-center p-3 sm:p-6 overscroll-contain"
+      className="fixed inset-0 z-[9999] bg-[#080808]/85 flex items-start sm:items-center justify-center p-3 pt-4 sm:p-6 overflow-y-auto overscroll-contain"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col bg-[#FFFFFF] border border-[#000000] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-full flex flex-col bg-[#FFFFFF] border border-[#000000] shadow-2xl overflow-hidden my-auto"
       >
         {/* Top Brand Bar */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAFAFA] border-b border-[#E5E5EA] flex items-center justify-between gap-3 shrink-0">

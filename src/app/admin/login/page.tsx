@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
       </header>
 
       {/* Center Authentication Card */}
-      <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-6 py-6 sm:py-12 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <main className="flex-1 w-full flex items-start sm:items-center justify-center px-4 sm:px-6 pt-6 pb-10 sm:py-12 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="w-full max-w-md bg-[#111115] border border-[#23232A] p-5 sm:p-10 shadow-2xl">
           <div className="mb-6 sm:mb-8">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#1A1A20] border border-[#2C2C35] text-[10px] font-medium text-[#A1A1AA] mb-4 sm:mb-5">
