@@ -778,11 +778,11 @@ export default function AnalysisWorkspace({
 
         const mime = json.mimeType || "application/pdf";
         const byteCharacters = atob(json.fileData);
-        const byteNumbers = new Array(byteCharacters.length);
+        const bytes = new Uint8Array(byteCharacters.length);
         for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
+          bytes[i] = byteCharacters.charCodeAt(i);
         }
-        const fileBlob = new Blob([new Uint8Array(byteNumbers)], { type: mime });
+        const fileBlob = new Blob([bytes], { type: mime });
         objectUrl = URL.createObjectURL(fileBlob);
 
         if (!isCancelled) {

@@ -298,6 +298,8 @@ export default function CustomDocumentViewer({
     ? 1
     : extractedPages.length || 1;
   const pdfObserverMargin = isConstrained ? "200px 0px" : "600px 0px";
+  const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
+  const safePdfDpr = isMobileViewport ? Math.min(pdfDpr || 1, 1.25) : pdfDpr;
 
   return (
     <div className="absolute inset-0 flex flex-col bg-[#525659] w-full h-full overflow-hidden">
@@ -397,7 +399,7 @@ export default function CustomDocumentViewer({
                       key={`page_${pageNum}`}
                       pageNum={pageNum}
                       renderedWidth={renderedWidth}
-                      devicePixelRatio={pdfDpr}
+                      devicePixelRatio={safePdfDpr}
                       isPulsing={pulsingPage === pageNum}
                       forceMount={Math.abs(pageNum - targetPage) <= 1}
                       rootMargin={pdfObserverMargin}
