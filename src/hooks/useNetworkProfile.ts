@@ -31,7 +31,7 @@ const DEFAULT_SNAPSHOT: NetworkProfile = {
   isConstrained: false,
   saveData: false,
   effectiveType: "4g",
-  shouldPrefetch: true,
+  shouldPrefetch: false,
   pollIntervalMs: 3500,
   observerRootMargin: "400px 0px",
   pdfDpr: 2,
@@ -61,7 +61,8 @@ function getClientSnapshot(): NetworkProfile {
     effectiveType === "3g" ||
     downlink < 1.5;
 
-  const shouldPrefetch = !isOffline && !isConstrained;
+  // Keep RSC prefetch disabled globally to prevent parallel bursts on Cloudflare Workers Free
+  const shouldPrefetch = false;
   const pollIntervalMs: number | false = isOffline ? false : isConstrained ? 10000 : 3500;
   const observerRootMargin = isConstrained ? "120px 0px" : "450px 0px";
   const pdfDpr = isConstrained ? 1 : Math.min(window.devicePixelRatio || 1, 2);

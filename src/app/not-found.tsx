@@ -19,6 +19,7 @@ export default function NotFound() {
       <header className="relative z-10 h-16 px-6 sm:px-10 lg:px-14 flex items-center shrink-0">
         <Link
           href="/dashboard"
+          prefetch={false}
           className="inline-flex items-center gap-2.5 group"
         >
           <div className="h-6 w-6 bg-[#0A0A0A] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-95">
@@ -48,6 +49,7 @@ export default function NotFound() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto">
             <Link
               href="/dashboard"
+              prefetch={false}
               className="h-11 px-6 bg-[#0A0A0A] hover:bg-[#242424] active:bg-[#000000] text-[#FFFFFF] text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors group"
             >
               <span>Return to Overview</span>
