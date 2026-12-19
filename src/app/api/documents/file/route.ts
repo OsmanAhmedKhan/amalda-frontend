@@ -25,6 +25,7 @@ function detectMimeType(filename: string, backendContentType: string | null): st
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const filename = searchParams.get("doc");
+  const isRaw = searchParams.get("raw") === "1";
 
   if (!filename) {
     return NextResponse.json({ error: "Missing document filename" }, { status: 400 });
@@ -85,6 +86,24 @@ export async function GET(req: Request) {
       );
     }
 
+    const mimeType = detectMimeType(filename, response.headers.get("content-type"));
+
+    // Stream binary directly for PDFs/images (zero Base64/JSON memory spike on mobile & Worker)
+    if (isRaw) {
+      const responseHeaders = new Headers({
+        "Content-Type": mimeType,
+        "Cache-Control": "private, no-store",
+      });
+      const contentLength = response.headers.get("content-length");
+      if (contentLength) {
+        responseHeaders.set("Content-Length", contentLength);
+      }
+      return new Response(response.body, {
+        status: 200,
+        headers: responseHeaders,
+      });
+    }
+
     const contentLength = Number(response.headers.get("content-length") || 0);
     if (contentLength > MAX_INLINE_FILE_BYTES) {
       return NextResponse.json(
@@ -93,7 +112,6 @@ export async function GET(req: Request) {
       );
     }
 
-    const mimeType = detectMimeType(filename, response.headers.get("content-type"));
     const arrayBuffer = await response.arrayBuffer();
     if (arrayBuffer.byteLength > MAX_INLINE_FILE_BYTES) {
       return NextResponse.json(

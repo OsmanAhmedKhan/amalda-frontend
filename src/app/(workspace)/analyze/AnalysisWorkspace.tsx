@@ -729,14 +729,16 @@ export default function AnalysisWorkspace({
 
   const handleSelectDocument = useCallback(
     (filename: string | null) => {
-      setSelectedDoc(filename);
       if (!filename) {
+        setSelectedDoc(null);
         router.replace("/analyze");
         return;
       }
       const matched = safeDocs.find((d) => d.filename === filename);
       if (matched?.slug) {
         router.replace(`/analyze/${matched.slug}`);
+      } else {
+        setSelectedDoc(filename);
       }
     },
     [router, safeDocs]
@@ -770,6 +772,13 @@ export default function AnalysisWorkspace({
       setTargetPage(1);
       setHighlightText("");
       setCitationPulseId(0);
+
+      if (activeDoc.toLowerCase().endsWith(".pdf")) {
+        setFileMimeType("application/pdf");
+        setPdfBlobUrl(`/api/documents/file?doc=${encodeURIComponent(activeDoc)}&raw=1`);
+        setIsLoadingPdf(false);
+        return;
+      }
 
       try {
         const fileResponse = await fetch(`/api/documents/file?doc=${encodeURIComponent(activeDoc)}`);
