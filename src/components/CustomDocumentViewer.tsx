@@ -121,8 +121,8 @@ function LazyPdfPage({
     if (shouldRender) return;
     const el = localRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
-      setHasEntered(true);
-      return;
+      const fallbackTimer = setTimeout(() => setHasEntered(true), 0);
+      return () => clearTimeout(fallbackTimer);
     }
 
     const observer = new IntersectionObserver(
@@ -229,7 +229,8 @@ export default function CustomDocumentViewer({
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    setScrollRootEl(el);
+
+    const initTimer = setTimeout(() => setScrollRootEl(el), 0);
 
     const updateWidth = () => {
       if (el.clientWidth <= 0) return;
@@ -238,25 +239,31 @@ export default function CustomDocumentViewer({
       setContainerWidth(nextWidth);
     };
 
-    updateWidth();
     const observer = new ResizeObserver(updateWidth);
     observer.observe(el);
 
-    return () => observer.disconnect();
+    return () => {
+      clearTimeout(initTimer);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
     if (!targetPage) return;
-    setScrolledPage(targetPage);
 
     let clearPulseTimer: ReturnType<typeof setTimeout> | null = null;
 
     if (isMobileViewport && isPdf) {
-      if (citationPulseId > 0) {
-        setPulsingPage(targetPage);
-        clearPulseTimer = setTimeout(() => setPulsingPage(null), 1800);
-      }
+      const mobileTimer = setTimeout(() => {
+        setScrolledPage(targetPage);
+        if (citationPulseId > 0) {
+          setPulsingPage(targetPage);
+          clearPulseTimer = setTimeout(() => setPulsingPage(null), 1800);
+        }
+      }, 0);
+
       return () => {
+        clearTimeout(mobileTimer);
         if (clearPulseTimer) clearTimeout(clearPulseTimer);
       };
     }
@@ -265,6 +272,7 @@ export default function CustomDocumentViewer({
     if (!pageEl) return;
 
     const scrollTimer = setTimeout(() => {
+      setScrolledPage(targetPage);
       const markEl = pageEl.querySelector('mark[data-amalda-highlight="true"], mark');
       if (markEl) {
         markEl.scrollIntoView({ behavior: "smooth", block: "center" });

@@ -688,13 +688,16 @@ export default function AnalysisWorkspace({
 
   const [selectedDoc, setSelectedDoc] = useState<string | null>(autoDoc || null);
   const [mobileTab, setMobileTab] = useState<"analysis" | "document">("analysis");
-  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : false
+  );
+
   useEffect(() => {
     const check = () => setIsDesktopViewport(window.innerWidth >= 1024);
-    check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
+
   const [targetPage, setTargetPage] = useState<number>(1);
   const [highlightText, setHighlightText] = useState<string>("");
   const [citationPulseId, setCitationPulseId] = useState<number>(0);
@@ -1367,16 +1370,18 @@ export default function AnalysisWorkspace({
                   </div>
                 </div>
               </div>
-            ) : pdfBlobUrl && (isDesktopViewport || mobileTab === "document") ? (
-              <CustomDocumentViewer
-                fileUrl={pdfBlobUrl}
-                mimeType={fileMimeType}
-                filename={activeDoc}
-                extractedPages={extractedPages}
-                targetPage={targetPage}
-                highlightText={highlightText}
-                citationPulseId={citationPulseId}
-              />
+            ) : pdfBlobUrl ? (
+              isDesktopViewport || mobileTab === "document" ? (
+                <CustomDocumentViewer
+                  fileUrl={pdfBlobUrl}
+                  mimeType={fileMimeType}
+                  filename={activeDoc}
+                  extractedPages={extractedPages}
+                  targetPage={targetPage}
+                  highlightText={highlightText}
+                  citationPulseId={citationPulseId}
+                />
+              ) : null
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-red-50">
                 <AlertTriangle className="w-10 h-10 text-red-500 mb-3" />
