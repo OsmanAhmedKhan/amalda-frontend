@@ -70,8 +70,10 @@ export default function WorkspaceShell({
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenPath(null);
@@ -79,14 +81,15 @@ export default function WorkspaceShell({
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [mobileOpen]);
 
   const navLinkClass = (href: string) => {
     const active = pathname === href || pathname.startsWith(`${href}/`);
-    return `relative flex items-center justify-between gap-3 px-3 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors ${
+    return `relative min-h-[42px] md:min-h-[38px] flex items-center justify-between gap-3 px-3 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors ${
       active
         ? "bg-[#000000] text-[#FFFFFF]"
         : "text-[#666666] hover:text-[#000000] hover:bg-[#F4F4F6]"
@@ -94,22 +97,22 @@ export default function WorkspaceShell({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#F4F4F6] flex font-sans selection:bg-[#D1D1D6] selection:text-[#000000] overflow-x-clip">
+    <div className="min-h-[100dvh] w-full bg-[#F4F4F6] flex font-sans selection:bg-[#D1D1D6] selection:text-[#000000]">
       {mobileOpen && (
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-[#000000]/45 z-40 md:hidden backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 w-full h-[100dvh] bg-[#000000]/55 z-40 md:hidden transition-opacity"
         />
       )}
 
       <aside
         aria-label="Workspace Navigation"
-        className={`w-[80vw] max-w-[260px] md:w-64 bg-[#FFFFFF] border-r border-[#D1D1D6] flex flex-col fixed inset-y-0 left-0 h-[100dvh] z-50 transform transition-transform duration-200 ease-out md:translate-x-0 ${
+        className={`w-[82vw] max-w-[270px] md:w-64 bg-[#FFFFFF] border-r border-[#D1D1D6] flex flex-col fixed inset-y-0 left-0 h-[100dvh] z-50 transform transition-transform duration-200 ease-out md:translate-x-0 overscroll-contain ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="h-16 flex items-center justify-between px-5 sm:px-6 border-b border-[#D1D1D6] shrink-0">
+        <div className="h-16 flex items-center justify-between px-4 sm:px-6 border-b border-[#D1D1D6] shrink-0">
           <Link
             href="/dashboard"
             prefetch={false}
@@ -128,13 +131,13 @@ export default function WorkspaceShell({
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Close navigation menu"
-            className="md:hidden cursor-pointer p-2 -mr-2 text-[#666666] hover:text-[#000000] hover:bg-[#F4F4F6] transition-colors"
+            className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 cursor-pointer text-[#666666] hover:text-[#000000] hover:bg-[#F4F4F6] active:bg-[#EBEBEF] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-6 px-3.5 flex flex-col gap-1">
+        <nav className="flex-1 overflow-y-auto overscroll-contain py-5 sm:py-6 px-3.5 flex flex-col gap-1 min-h-0">
           <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#8E8E93] mb-2 px-3 block">
             Workspace
           </span>

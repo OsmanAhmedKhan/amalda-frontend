@@ -15,7 +15,7 @@ import { Network, Server, MonitorSmartphone, Activity, ExternalLink } from "luci
 
 export default function ContactPage() {
   return (
-    <div className="min-h-[100dvh] bg-[#F4F4F6] flex flex-col font-sans overflow-x-clip selection:bg-[#D1D1D6] selection:text-[#000000]">
+    <div className="min-h-[100dvh] bg-[#F4F4F6] flex flex-col font-sans selection:bg-[#D1D1D6] selection:text-[#000000]">
       <Header />
       <main className="flex-1 pt-10 sm:pt-14 md:pt-20 pb-16 sm:pb-24">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 mb-12 sm:mb-16 md:mb-20">

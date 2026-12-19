@@ -16,7 +16,7 @@ import { Cpu, Database, LayoutTemplate, ExternalLink } from "lucide-react";
 
 export default function AboutPage() {
   return (
-    <div className="min-h-[100dvh] bg-[#F4F4F6] flex flex-col font-sans overflow-x-clip selection:bg-[#D1D1D6] selection:text-[#000000]">
+    <div className="min-h-[100dvh] bg-[#F4F4F6] flex flex-col font-sans selection:bg-[#D1D1D6] selection:text-[#000000]">
       <Header />
       <main className="flex-1 pt-10 sm:pt-14 md:pt-20 pb-16 sm:pb-24">
         {/* Page Header */}

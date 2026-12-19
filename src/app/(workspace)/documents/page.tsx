@@ -167,15 +167,17 @@ function DocumentsContent() {
             spelling or upload a new file.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               href="/documents"
-              className="px-6 py-3 bg-[#F4F4F6] text-[#000000] text-[10px] font-bold uppercase tracking-widest hover:bg-[#EBEBEF] transition-colors border border-[#D1D1D6]"
+              className="min-h-[44px] inline-flex items-center justify-center px-6 py-3 bg-[#F4F4F6] text-[#000000] text-[10px] font-bold uppercase tracking-widest hover:bg-[#EBEBEF] transition-colors border border-[#D1D1D6]"
             >
               Clear Search
             </Link>
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               href="/upload"
-              className="px-6 py-3 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm"
+              className="min-h-[44px] px-6 py-3 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm"
             >
               <Upload className="w-3.5 h-3.5" /> Upload Document
             </Link>
@@ -205,9 +207,10 @@ function DocumentsContent() {
               : "Manage and review all uploaded contracts and legal agreements."}
           </p>
         </div>
-        <Link prefetch={false}
+        <Link
+          prefetch={false}
           href="/upload"
-          className="bg-[#000000] text-[#FFFFFF] px-4 py-3 sm:py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm w-full sm:w-auto shrink-0"
+          className="min-h-[44px] sm:min-h-[38px] bg-[#000000] text-[#FFFFFF] px-4 py-3 sm:py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm w-full sm:w-auto shrink-0"
         >
           <Upload className="w-3.5 h-3.5" /> Upload Document
         </Link>
@@ -223,7 +226,7 @@ function DocumentsContent() {
                 key={tab.id}
                 type="button"
                 onClick={() => handleStatusChange(tab.id)}
-                className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors tabular-nums ${
+                className={`min-h-[36px] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors tabular-nums cursor-pointer ${
                   active
                     ? "bg-[#000000] text-[#FFFFFF] border-[#000000]"
                     : "bg-[#FFFFFF] text-[#666666] border-[#D1D1D6] hover:text-[#000000] hover:border-[#000000]"
@@ -239,9 +242,10 @@ function DocumentsContent() {
         </div>
 
         {query && (
-          <Link prefetch={false}
+          <Link
+            prefetch={false}
             href="/documents"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] border border-[#000000] text-[10px] font-bold uppercase tracking-widest text-[#000000] hover:bg-[#EBEBEF] transition-colors"
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] border border-[#000000] text-[10px] font-bold uppercase tracking-widest text-[#000000] hover:bg-[#EBEBEF] transition-colors"
           >
             <span>Filter: {rawQuery}</span>
             <X className="w-3 h-3" />
@@ -259,7 +263,7 @@ function DocumentsContent() {
       )}
 
       {/* Mobile Card List (< sm) */}
-      <div className="sm:hidden flex flex-col bg-[#FFFFFF] border border-[#D1D1D6] shadow-[0_2px_10px_rgba(0,0,0,0.02)] overflow-hidden">
+      <div className="sm:hidden flex flex-col bg-[#FFFFFF] border border-[#D1D1D6] shadow-[0_2px_10px_rgba(0,0,0,0.02)] overflow-hidden min-w-0">
         {isLoading ? (
           <div className="divide-y divide-[#EBEBEF]">
             {[0, 1, 2, 3].map((idx) => (
@@ -293,21 +297,24 @@ function DocumentsContent() {
                 : `/analyze?doc=${encodeURIComponent(name)}`;
 
               return (
-                <div key={name + i} className="p-4 flex flex-col gap-3">
+                <div key={name + i} className="p-4 flex flex-col gap-3 min-w-0">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="p-2 bg-[#F4F4F6] border border-[#EBEBEF] shrink-0">
                       <File className="w-4 h-4 text-[#000000]" />
                     </div>
-                    <span className="font-bold text-[#000000] text-xs truncate">{name}</span>
+                    <span className="font-bold text-[#000000] text-xs break-all leading-snug">
+                      {name}
+                    </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#F4F4F6]">
                     <StatusBadge status={doc.status} />
                     <div className="flex items-center gap-2 shrink-0">
                       {doc.status === "COMPLETED" && (
-                        <Link prefetch={false}
+                        <Link
+                          prefetch={false}
                           href={analyzeHref}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#000000] text-[#FFFFFF] text-[9px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors"
+                          className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 bg-[#000000] text-[#FFFFFF] text-[9px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors"
                         >
                           Analyze <ArrowUpRight className="w-3 h-3" />
                         </Link>
@@ -317,7 +324,7 @@ function DocumentsContent() {
                         onClick={() => handleDelete(name)}
                         disabled={deletingName === name}
                         aria-label={`Delete ${name}`}
-                        className="p-2 text-[#999999] hover:text-[#CC0000] hover:bg-[#FFF0F0] border border-[#EBEBEF] transition-colors disabled:opacity-50"
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center p-2 text-[#999999] hover:text-[#CC0000] hover:bg-[#FFF0F0] border border-[#EBEBEF] transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         {deletingName === name ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -347,7 +354,7 @@ function DocumentsContent() {
 
       {/* Tablet & Desktop Table (>= sm) */}
       <div className="hidden sm:block bg-[#FFFFFF] border border-[#D1D1D6] shadow-[0_2px_10px_rgba(0,0,0,0.02)] overflow-hidden w-full">
-        <div className="overflow-x-auto w-full">
+        <div className="overflow-x-auto overscroll-contain w-full">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#D1D1D6] bg-[#FAFAFA]">
@@ -421,7 +428,8 @@ function DocumentsContent() {
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-2">
                           {doc.status === "COMPLETED" && (
-                            <Link prefetch={false}
+                            <Link
+                              prefetch={false}
                               href={analyzeHref}
                               className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#000000] text-[#FFFFFF] text-[9px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors"
                             >
@@ -434,7 +442,7 @@ function DocumentsContent() {
                             disabled={deletingName === name}
                             title="Delete document"
                             aria-label={`Delete ${name}`}
-                            className="p-2 text-[#999999] hover:text-[#CC0000] hover:bg-[#FFF0F0] transition-colors disabled:opacity-50"
+                            className="p-2 text-[#999999] hover:text-[#CC0000] hover:bg-[#FFF0F0] transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             {deletingName === name ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />

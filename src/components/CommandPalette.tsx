@@ -111,13 +111,16 @@ export default function CommandPalette({
   // Focus input and lock background scroll while open
   useEffect(() => {
     if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const focusTimer = setTimeout(() => inputRef.current?.focus(), 20);
 
     return () => {
       clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
     };
   }, [isOpen]);
 
@@ -306,14 +309,14 @@ export default function CommandPalette({
       aria-modal="true"
       aria-label="Command palette"
       onClick={closeAndReset}
-      className="fixed inset-0 z-50 bg-[#0A0A0C]/55 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 pt-[8vh] sm:pt-[12vh]"
+      className="fixed inset-0 z-[90] w-full h-[100dvh] bg-[#0A0A0C]/65 flex items-start justify-center p-3 sm:p-6 pt-4 sm:pt-[12vh] overscroll-contain"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl bg-[#FFFFFF] border border-[#0A0A0C] shadow-2xl overflow-hidden flex flex-col max-h-[78dvh]"
+        className="w-full max-w-xl bg-[#FFFFFF] border border-[#0A0A0C] shadow-2xl overflow-hidden flex flex-col max-h-[82dvh] sm:max-h-[78dvh]"
       >
         {/* Search Input Header */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E4E4E7] bg-[#FFFFFF] shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 sm:py-3.5 border-b border-[#E4E4E7] bg-[#FFFFFF] shrink-0">
           <Search className="w-4 h-4 text-[#71717A] shrink-0" />
           <input
             ref={inputRef}
@@ -338,7 +341,7 @@ export default function CommandPalette({
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="p-1 text-[#71717A] hover:text-[#0A0A0C] cursor-pointer shrink-0"
+              className="p-1.5 text-[#71717A] hover:text-[#0A0A0C] cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -354,10 +357,10 @@ export default function CommandPalette({
         </div>
 
         {/* Results List */}
-        <div className="flex-1 overflow-y-auto py-2">
+        <div className="flex-1 overflow-y-auto overscroll-contain py-2 min-h-0">
           {allItems.length === 0 ? (
-            <div className="px-6 py-10 text-center">
-              <p className="text-sm font-semibold text-[#0A0A0C]">
+            <div className="px-5 sm:px-6 py-10 text-center">
+              <p className="text-sm font-semibold text-[#0A0A0C] break-words">
                 No matches for &quot;{query.trim()}&quot;
               </p>
               <p className="text-xs text-[#71717A] mt-1 mb-4">
@@ -366,7 +369,7 @@ export default function CommandPalette({
               <button
                 type="button"
                 onClick={() => navigate("/upload")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0A0A0C] text-[#FFFFFF] text-xs font-medium hover:bg-[#27272A] transition-colors cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 bg-[#0A0A0C] text-[#FFFFFF] text-xs font-medium hover:bg-[#27272A] transition-colors cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload a new contract</span>
@@ -379,7 +382,7 @@ export default function CommandPalette({
 
               return (
                 <div key={sectionName} className="mb-2 last:mb-0">
-                  <div className="px-4 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+                  <div className="px-3.5 sm:px-4 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
                     {sectionName}
                   </div>
                   <div>
@@ -396,7 +399,7 @@ export default function CommandPalette({
                           type="button"
                           onMouseEnter={() => setActiveIndex(flatIndex)}
                           onClick={item.onSelect}
-                          className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                          className={`w-full min-h-[48px] px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
                             isActive ? "bg-[#F4F4F6]" : "bg-[#FFFFFF] hover:bg-[#FAFAFB]"
                           }`}
                         >

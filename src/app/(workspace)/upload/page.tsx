@@ -34,12 +34,13 @@ export default function UploadPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Lock background scroll and allow Escape to dismiss the mandatory ownership notice
   useEffect(() => {
     if (!pendingAction) return;
 
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -49,7 +50,8 @@ export default function UploadPage() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [pendingAction]);
@@ -149,7 +151,8 @@ export default function UploadPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-10 max-w-4xl mx-auto w-full min-w-0 flex-1 flex flex-col">
       <div className="mb-6 sm:mb-8">
-        <Link prefetch={false}
+        <Link
+          prefetch={false}
           href="/documents"
           className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#666666] hover:text-[#000000] transition-colors mb-4"
         >
@@ -214,7 +217,7 @@ export default function UploadPage() {
           <button
             type="button"
             onClick={handleBrowseClick}
-            className="w-full sm:w-auto bg-[#000000] text-[#FFFFFF] px-6 py-3 sm:py-2.5 text-[10px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors shadow-sm cursor-pointer"
+            className="min-h-[44px] w-full sm:w-auto bg-[#000000] text-[#FFFFFF] px-6 py-3 sm:py-2.5 text-[10px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors shadow-sm cursor-pointer"
           >
             Browse Files
           </button>
@@ -241,7 +244,7 @@ export default function UploadPage() {
                 aria-label="Remove selected file"
                 onClick={clearFile}
                 disabled={isUploading}
-                className="p-2 text-[#999999] hover:text-[#CC0000] hover:bg-[#FFF0F0] transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 text-[#999999] hover:text-[#CC0000] hover:bg-[#FFF0F0] transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -252,7 +255,7 @@ export default function UploadPage() {
                 type="button"
                 onClick={clearFile}
                 disabled={isUploading}
-                className="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-[#FFFFFF] border border-[#D1D1D6] text-[#000000] text-[10px] font-bold uppercase tracking-widest hover:bg-[#F4F4F6] transition-colors disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-[#FFFFFF] border border-[#D1D1D6] text-[#000000] text-[10px] font-bold uppercase tracking-widest hover:bg-[#F4F4F6] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -260,7 +263,7 @@ export default function UploadPage() {
                 type="button"
                 onClick={handleUpload}
                 disabled={isUploading}
-                className="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm sm:min-w-[160px] disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm sm:min-w-[160px] disabled:opacity-50 cursor-pointer"
               >
                 {isUploading ? (
                   <>
@@ -283,11 +286,11 @@ export default function UploadPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="upload-ownership-title"
-          className="fixed inset-0 z-[200] bg-[#080808]/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-[200] w-full h-[100dvh] bg-[#080808]/85 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto overscroll-contain"
         >
-          <div className="w-full sm:max-w-lg bg-[#FFFFFF] border-t sm:border border-[#000000] shadow-2xl overflow-hidden pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-0">
+          <div className="w-full sm:max-w-lg max-h-[92dvh] sm:max-h-[calc(100dvh-3rem)] flex flex-col bg-[#FFFFFF] border-t sm:border border-[#000000] shadow-2xl overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0">
             {/* Top Brand Header */}
-            <div className="px-5 sm:px-6 py-4 bg-[#FAFAFA] border-b border-[#E5E5EA] flex items-center justify-between gap-3">
+            <div className="px-5 sm:px-6 py-4 bg-[#FAFAFA] border-b border-[#E5E5EA] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="h-6 w-6 bg-[#000000] flex items-center justify-center shrink-0">
                   <Scale className="h-3 w-3 text-[#FFFFFF]" strokeWidth={2} />
@@ -302,7 +305,7 @@ export default function UploadPage() {
             </div>
 
             {/* Body */}
-            <div className="p-5 sm:p-7">
+            <div className="p-5 sm:p-7 overflow-y-auto overscroll-contain flex-1 min-h-0">
               <div className="flex items-start gap-3.5 mb-4">
                 <div className="h-9 w-9 bg-[#F4F4F6] border border-[#D1D1D6] flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldAlert className="w-4 h-4 text-[#000000]" />
@@ -341,14 +344,16 @@ export default function UploadPage() {
               <p className="text-[11px] text-[#666666] leading-relaxed mb-5">
                 By continuing, you accept full responsibility for your right to upload this file
                 under our{" "}
-                <Link prefetch={false}
+                <Link
+                  prefetch={false}
                   href="/terms"
                   className="text-[#000000] font-semibold underline underline-offset-4 hover:opacity-70"
                 >
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link prefetch={false}
+                <Link
+                  prefetch={false}
                   href="/disclaimer"
                   className="text-[#000000] font-semibold underline underline-offset-4 hover:opacity-70"
                 >
@@ -361,14 +366,14 @@ export default function UploadPage() {
                 <button
                   type="button"
                   onClick={() => setPendingAction(null)}
-                  className="sm:w-auto bg-[#FFFFFF] hover:bg-[#F4F4F6] border border-[#D1D1D6] hover:border-[#000000] text-[#000000] px-5 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                  className="min-h-[44px] sm:w-auto bg-[#FFFFFF] hover:bg-[#F4F4F6] border border-[#D1D1D6] hover:border-[#000000] text-[#000000] px-5 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmOwnershipNotice}
-                  className="flex-1 bg-[#000000] hover:bg-[#262626] text-[#FFFFFF] px-5 py-3 text-[10px] font-bold uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="min-h-[44px] flex-1 bg-[#000000] hover:bg-[#262626] text-[#FFFFFF] px-5 py-3 text-[10px] font-bold uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <span>I Understand &amp; Select File</span>
                   <ArrowRight className="w-3.5 h-3.5" />

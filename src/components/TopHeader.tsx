@@ -101,8 +101,15 @@ function TopHeaderContent({
         setShowNotifications(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowNotifications(false);
+    };
     document.addEventListener("pointerdown", handlePointerDownOutside);
-    return () => document.removeEventListener("pointerdown", handlePointerDownOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDownOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [showNotifications]);
 
   const { data: documents = initialDocuments } = useQuery<DocumentData[]>({
@@ -171,14 +178,14 @@ function TopHeaderContent({
 
   return (
     <>
-      <header className="h-16 bg-[#FFFFFF] border-b border-[#D1D1D6] flex items-center justify-between gap-2.5 sm:gap-4 px-3 sm:px-6 lg:px-10 sticky top-0 z-30 shrink-0 w-full">
+      <header className="h-16 bg-[#FFFFFF] border-b border-[#D1D1D6] flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-10 sticky top-0 z-30 shrink-0 w-full">
         {/* Left: Menu + Command Palette Trigger */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-lg">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-1 min-w-0 max-w-lg">
           <button
             type="button"
             onClick={handleMenuClick}
             aria-label="Open navigation menu"
-            className="inline-flex md:hidden cursor-pointer items-center justify-center h-9 w-9 -ml-1 text-[#666666] hover:text-[#000000] hover:bg-[#F4F4F6] transition-colors shrink-0"
+            className="inline-flex md:hidden cursor-pointer items-center justify-center min-h-[44px] min-w-[44px] -ml-1.5 text-[#666666] hover:text-[#000000] hover:bg-[#F4F4F6] active:bg-[#EBEBEF] transition-colors shrink-0"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -187,7 +194,7 @@ function TopHeaderContent({
             type="button"
             onClick={openCommandPalette}
             aria-label="Open command palette"
-            className="flex flex-1 min-w-0 items-center justify-between gap-2.5 h-9 sm:h-10 bg-[#F9F9FB] hover:bg-[#FFFFFF] border border-[#D1D1D6] sm:border-[#EBEBEF] hover:border-[#000000]/50 px-3 text-left transition-colors cursor-pointer"
+            className="flex flex-1 min-w-0 items-center justify-between gap-2.5 h-10 bg-[#F9F9FB] hover:bg-[#FFFFFF] border border-[#D1D1D6] sm:border-[#EBEBEF] hover:border-[#000000]/50 px-3 text-left transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-2 min-w-0">
               <Search className="w-4 h-4 text-[#8E8E93] shrink-0" />
@@ -202,27 +209,28 @@ function TopHeaderContent({
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
           <div ref={notifRef} className="relative">
             <button
               type="button"
               aria-label="Notifications"
+              aria-expanded={showNotifications}
               onClick={() => {
                 const next = !showNotifications;
                 setIsPaletteOpen(false);
                 setShowNotifications(next);
                 if (next) broadcastOverlayOpen("notifications");
               }}
-              className="relative inline-flex items-center justify-center h-9 w-9 text-[#666666] hover:text-[#000000] hover:bg-[#F4F4F6] transition-colors cursor-pointer"
+              className="relative inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 text-[#666666] hover:text-[#000000] hover:bg-[#F4F4F6] active:bg-[#EBEBEF] transition-colors cursor-pointer"
             >
               <Bell className="w-4 h-4" />
               {notifications.length > 0 && (
-                <span className="absolute top-2 right-2 h-2 w-2 bg-[#CC0000] border border-[#FFFFFF]" />
+                <span className="absolute top-2.5 right-2.5 sm:top-2 sm:right-2 h-2 w-2 bg-[#CC0000] border border-[#FFFFFF]" />
               )}
             </button>
 
             {showNotifications && (
-              <div className="fixed sm:absolute top-16 sm:top-11 right-3 sm:right-0 w-[calc(100vw-1.5rem)] sm:w-80 max-w-sm bg-[#FFFFFF] border border-[#D1D1D6] shadow-lg py-2 z-50">
+              <div className="fixed sm:absolute top-16 sm:top-11 right-3 sm:right-0 w-[calc(100vw-1.5rem)] sm:w-80 max-w-sm bg-[#FFFFFF] border border-[#D1D1D6] shadow-xl py-2 z-50">
                 <div className="px-4 py-2 border-b border-[#EBEBEF] flex items-center justify-between">
                   <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#000000]">
                     Notifications
@@ -231,7 +239,7 @@ function TopHeaderContent({
                     {notifications.length} active
                   </span>
                 </div>
-                <div className="max-h-72 overflow-y-auto">
+                <div className="max-h-[65dvh] sm:max-h-72 overflow-y-auto overscroll-contain">
                   {notifications.length === 0 ? (
                     <div className="px-4 py-6 text-center text-xs text-[#666666]">
                       <CheckCircle2 className="w-6 h-6 mx-auto mb-2 text-[#D1D1D6]" />
@@ -244,7 +252,7 @@ function TopHeaderContent({
                         href={notif.href}
                         prefetch={false}
                         onClick={() => setShowNotifications(false)}
-                        className="px-4 py-3 border-b border-[#F4F4F6] last:border-b-0 hover:bg-[#F9F9FB] flex items-start gap-3 transition-colors group"
+                        className="px-4 py-3 border-b border-[#F4F4F6] last:border-b-0 hover:bg-[#F9F9FB] active:bg-[#F4F4F6] flex items-start gap-3 transition-colors group"
                       >
                         {notif.type === "setup" ? (
                           <Sliders className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
@@ -296,7 +304,7 @@ function TopHeaderContent({
             href="/upload"
             prefetch={false}
             aria-label="Upload Document"
-            className="bg-[#000000] text-[#FFFFFF] h-9 w-9 sm:w-auto sm:h-10 sm:px-4 text-[10px] font-bold uppercase tracking-widest inline-flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm shrink-0"
+            className="bg-[#000000] text-[#FFFFFF] h-10 w-10 sm:w-auto sm:px-4 text-[10px] font-bold uppercase tracking-widest inline-flex items-center justify-center gap-2 hover:bg-[#333333] active:bg-[#1A1A1A] transition-colors shadow-sm shrink-0"
           >
             <Upload className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span className="hidden sm:inline">Upload Document</span>

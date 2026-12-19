@@ -477,7 +477,7 @@ function DocumentSelector({
         aria-expanded={isOpen}
         aria-label="Select active document"
         onClick={toggleOpen}
-        className={`w-full min-w-0 flex items-center justify-between gap-2 bg-[#FFFFFF] border px-3 py-2.5 sm:py-2 text-left transition-colors disabled:opacity-50 ${
+        className={`w-full min-w-0 min-h-[42px] sm:min-h-[36px] flex items-center justify-between gap-2 bg-[#FFFFFF] border px-3 py-2 text-left transition-colors disabled:opacity-50 cursor-pointer ${
           isOpen
             ? "border-[#000000] ring-1 ring-[#000000]"
             : "border-[#D1D1D6] hover:border-[#000000]"
@@ -505,7 +505,7 @@ function DocumentSelector({
           role="listbox"
           className="absolute left-0 right-0 top-[calc(100%+4px)] w-full bg-[#FFFFFF] border border-[#000000] shadow-xl z-40 overflow-hidden"
         >
-          <div className="max-h-60 overflow-y-auto divide-y divide-[#F4F4F6]">
+          <div className="max-h-[50dvh] sm:max-h-60 overflow-y-auto overscroll-contain divide-y divide-[#F4F4F6]">
             {docs.length === 0 ? (
               <div className="px-3 py-4 text-center text-xs text-[#666666]">
                 No documents available
@@ -527,7 +527,7 @@ function DocumentSelector({
                       onChange(filename || null);
                       setIsOpen(false);
                     }}
-                    className={`w-full min-w-0 px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors ${
+                    className={`w-full min-w-0 min-h-[42px] sm:min-h-[38px] px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-[#000000] text-[#FFFFFF]"
                         : "bg-[#FFFFFF] text-[#000000] hover:bg-[#F4F4F6]"
@@ -642,7 +642,7 @@ const QueryComposer = memo(function QueryComposer({
               type="submit"
               aria-label="Send query"
               disabled={isDisabled || !value.trim()}
-              className="h-9 w-9 sm:h-9 sm:px-3.5 sm:w-auto bg-[#000000] text-[#FFFFFF] hover:bg-[#262626] active:bg-[#333333] transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 inline-flex items-center justify-center gap-1.5"
+              className="min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:h-9 sm:px-3.5 sm:w-auto bg-[#000000] text-[#FFFFFF] hover:bg-[#262626] active:bg-[#333333] transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               {isAnalyzing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1080,7 +1080,7 @@ export default function AnalysisWorkspace({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div className="sm:col-span-2 bg-slate-50 border border-gray-200 p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="sm:col-span-2 bg-slate-50 border border-gray-200 p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden min-w-0">
             <Activity className="absolute -right-4 -bottom-4 w-24 h-24 sm:w-32 sm:h-32 text-gray-200/50" />
             <div className="relative z-10 flex justify-between items-end gap-3 mb-3 sm:mb-4">
               <div className="min-w-0">
@@ -1143,7 +1143,7 @@ export default function AnalysisWorkspace({
             </div>
           </div>
 
-          <div className="bg-slate-50 border border-gray-200 p-4 flex flex-col items-center justify-center">
+          <div className="bg-slate-50 border border-gray-200 p-4 flex flex-col items-center justify-center min-w-0">
             <h4 className="text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-3 text-center w-full border-b border-gray-200 pb-2">
               Risk Matrix
             </h4>
@@ -1227,7 +1227,7 @@ export default function AnalysisWorkspace({
                       true
                     )
                   }
-                  className="flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white px-3 py-2 text-[10px] sm:text-[11px] font-bold transition-all shadow-sm justify-center sm:justify-start"
+                  className="min-h-[40px] flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white px-3 py-2 text-[10px] sm:text-[11px] font-bold transition-all shadow-sm justify-center sm:justify-start cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5 shrink-0" /> Generate Counter-Proposal Email
                 </button>
@@ -1239,7 +1239,7 @@ export default function AnalysisWorkspace({
                       true
                     )
                   }
-                  className="flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white px-3 py-2 text-[10px] sm:text-[11px] font-bold transition-all shadow-sm justify-center sm:justify-start"
+                  className="min-h-[40px] flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white px-3 py-2 text-[10px] sm:text-[11px] font-bold transition-all shadow-sm justify-center sm:justify-start cursor-pointer"
                 >
                   <History className="w-3.5 h-3.5 shrink-0" /> Predict Precedent Outcomes
                 </button>
@@ -1251,7 +1251,7 @@ export default function AnalysisWorkspace({
                       true
                     )
                   }
-                  className="flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white px-3 py-2 text-[10px] sm:text-[11px] font-bold transition-all shadow-sm justify-center sm:justify-start"
+                  className="min-h-[40px] flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white px-3 py-2 text-[10px] sm:text-[11px] font-bold transition-all shadow-sm justify-center sm:justify-start cursor-pointer"
                 >
                   <Microscope className="w-3.5 h-3.5 shrink-0" /> Assess Secondary Liabilities
                 </button>
@@ -1272,31 +1272,31 @@ export default function AnalysisWorkspace({
   );
 
   return (
-    <div className="h-[calc(100dvh-64px)] w-full p-2 sm:p-4 flex flex-col gap-2 sm:gap-3 bg-[#F4F4F6] overflow-hidden">
+    <div className="h-[calc(100dvh-64px)] w-full p-2 sm:p-4 flex flex-col gap-2 sm:gap-3 bg-[#F4F4F6] overflow-hidden min-w-0">
       {/* Mobile / Tablet Pane Switcher & Document Selector */}
-      <div className="lg:hidden flex flex-col gap-2 shrink-0 print:hidden relative z-20">
+      <div className="lg:hidden flex flex-col gap-2 shrink-0 print:hidden relative z-20 min-w-0">
         <div className="grid grid-cols-2 bg-[#FFFFFF] border border-[#D1D1D6]">
           <button
             type="button"
             onClick={() => setMobileTab("analysis")}
-            className={`py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors ${
+            className={`min-h-[44px] py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors cursor-pointer ${
               mobileTab === "analysis"
                 ? "bg-[#000000] text-[#FFFFFF]"
                 : "text-[#666666] hover:text-[#000000]"
             }`}
           >
-            <BrainCircuit className="w-3.5 h-3.5" /> AMALDA Engine
+            <BrainCircuit className="w-3.5 h-3.5 shrink-0" /> AMALDA Engine
           </button>
           <button
             type="button"
             onClick={() => setMobileTab("document")}
-            className={`py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 border-l border-[#D1D1D6] transition-colors ${
+            className={`min-h-[44px] py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 border-l border-[#D1D1D6] transition-colors cursor-pointer ${
               mobileTab === "document"
                 ? "bg-[#000000] text-[#FFFFFF]"
                 : "text-[#666666] hover:text-[#000000]"
             }`}
           >
-            <FileText className="w-3.5 h-3.5" /> Document {activeDoc ? `(P.${targetPage})` : ""}
+            <FileText className="w-3.5 h-3.5 shrink-0" /> Document {activeDoc ? `(P.${targetPage})` : ""}
           </button>
         </div>
 
@@ -1310,12 +1310,12 @@ export default function AnalysisWorkspace({
       </div>
 
       {/* Main Split Workspace */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 overflow-hidden min-w-0">
         {/* LEFT PANE: Universal Document Viewer */}
         <div
           className={`${
             mobileTab === "document" ? "flex" : "hidden"
-          } lg:flex w-full h-full lg:w-1/2 flex-col bg-white border border-gray-200 shadow-sm overflow-hidden relative print:hidden min-h-0`}
+          } lg:flex w-full h-full lg:w-1/2 flex-col bg-white border border-gray-200 shadow-sm overflow-hidden relative print:hidden min-h-0 min-w-0`}
         >
           <div className="hidden lg:flex p-3 border-b border-gray-100 bg-white items-center justify-between gap-3 relative z-20 shrink-0">
             <h2 className="text-[11px] font-bold uppercase tracking-widest text-gray-800 shrink-0">
@@ -1374,7 +1374,7 @@ export default function AnalysisWorkspace({
         <div
           className={`${
             mobileTab === "analysis" ? "flex" : "hidden"
-          } lg:flex w-full h-full lg:w-1/2 flex-col bg-white border border-gray-200 shadow-sm overflow-hidden print:flex print:w-full print:border-none print:shadow-none min-h-0`}
+          } lg:flex w-full h-full lg:w-1/2 flex-col bg-white border border-gray-200 shadow-sm overflow-hidden print:flex print:w-full print:border-none print:shadow-none min-h-0 min-w-0`}
         >
           <div className="px-3 sm:px-5 py-2.5 sm:py-3 border-b border-gray-100 bg-white flex items-center justify-between gap-2 shrink-0 print:hidden">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -1395,7 +1395,7 @@ export default function AnalysisWorkspace({
                 type="button"
                 onClick={handleExportReport}
                 disabled={isAnalyzing}
-                className="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-800 hover:text-white hover:bg-black border border-gray-300 hover:border-black bg-gray-50 px-2.5 py-1.5 transition-colors disabled:opacity-50 shrink-0"
+                className="min-h-[36px] flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-800 hover:text-white hover:bg-black border border-gray-300 hover:border-black bg-gray-50 px-2.5 py-1.5 transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export</span>
@@ -1403,7 +1403,7 @@ export default function AnalysisWorkspace({
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 sm:space-y-6 bg-[#F4F4F6]/50 print:bg-white print:p-0 min-h-0">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 space-y-4 sm:space-y-6 bg-[#F4F4F6]/50 print:bg-white print:p-0 min-h-0">
             {isLoadingHistory ? (
               <div className="min-h-full flex flex-col justify-center max-w-md mx-auto w-full py-4 print:hidden">
                 <div className="bg-white border border-gray-200 p-6 sm:p-8 shadow-sm space-y-4">
@@ -1434,7 +1434,7 @@ export default function AnalysisWorkspace({
                     type="button"
                     disabled={!activeDoc || isAnalyzing}
                     onClick={() => runAnalysis("Run Full Risk Audit")}
-                    className="w-full flex items-center justify-center gap-2.5 bg-black hover:bg-gray-800 disabled:opacity-50 text-white px-4 py-3.5 text-xs sm:text-sm font-bold transition-all shadow-sm"
+                    className="w-full min-h-[44px] flex items-center justify-center gap-2.5 bg-black hover:bg-gray-800 disabled:opacity-50 text-white px-4 py-3.5 text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer"
                   >
                     <Search className="w-4 h-4 shrink-0" /> Run Full Contract Audit
                   </button>
@@ -1443,7 +1443,7 @@ export default function AnalysisWorkspace({
                       type="button"
                       disabled={!activeDoc || isAnalyzing}
                       onClick={() => runAnalysis(AUDIT_PROMPTS[1])}
-                      className="text-xs font-bold text-gray-500 hover:text-black disabled:opacity-50 py-1 transition-colors"
+                      className="min-h-[36px] text-xs font-bold text-gray-500 hover:text-black disabled:opacity-50 py-1 transition-colors cursor-pointer"
                     >
                       {AUDIT_PROMPTS[1]}
                     </button>
@@ -1451,7 +1451,7 @@ export default function AnalysisWorkspace({
                       type="button"
                       disabled={!activeDoc || isAnalyzing}
                       onClick={() => runAnalysis(AUDIT_PROMPTS[2])}
-                      className="text-xs font-bold text-gray-500 hover:text-black disabled:opacity-50 py-1 transition-colors"
+                      className="min-h-[36px] text-xs font-bold text-gray-500 hover:text-black disabled:opacity-50 py-1 transition-colors cursor-pointer"
                     >
                       {AUDIT_PROMPTS[2]}
                     </button>
@@ -1523,7 +1523,7 @@ export default function AnalysisWorkspace({
                                             : `Jump to Page ${group.pageNumber}`
                                         }
                                         onClick={() => handleGroupedCitationClick(msg.id, group)}
-                                        className="inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D4D4D8] hover:border-[#0A0A0C] hover:bg-[#0A0A0C] hover:text-[#FFFFFF] text-[#18181B] px-3 py-1.5 text-xs font-medium transition-colors shadow-2xs group cursor-pointer"
+                                        className="min-h-[36px] inline-flex items-center gap-2 bg-[#FFFFFF] border border-[#D4D4D8] hover:border-[#0A0A0C] hover:bg-[#0A0A0C] hover:text-[#FFFFFF] text-[#18181B] px-3 py-1.5 text-xs font-medium transition-colors shadow-2xs group cursor-pointer"
                                       >
                                         <span>Page {group.pageNumber}</span>
                                         {group.count > 1 && (
