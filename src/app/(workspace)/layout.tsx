@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import WorkspaceShell from "@/components/WorkspaceShell";
-import { getDocumentsAction } from "@/app/actions/engine-actions";
 
 export const metadata: Metadata = {
   robots: {
@@ -25,9 +24,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
   } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
-
-  const documents = await getDocumentsAction();
-  const safeDocs = Array.isArray(documents) ? documents : [];
 
   const cookieStore = await cookies();
   const customName = cookieStore.get("amalda_display_name")?.value;
@@ -65,7 +61,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <WorkspaceShell
-      initialDocuments={safeDocs}
+      initialDocuments={[]}
       fullName={fullName}
       email={user.email ?? ""}
       initials={initials}

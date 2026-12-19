@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: false,
   devIndicators: false,
-  compress: true,
+  compress: false,
   poweredByHeader: false,
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
