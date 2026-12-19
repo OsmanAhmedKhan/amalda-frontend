@@ -167,13 +167,13 @@ function DocumentsContent() {
             spelling or upload a new file.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
+            <Link prefetch={false}
               href="/documents"
               className="px-6 py-3 bg-[#F4F4F6] text-[#000000] text-[10px] font-bold uppercase tracking-widest hover:bg-[#EBEBEF] transition-colors border border-[#D1D1D6]"
             >
               Clear Search
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/upload"
               className="px-6 py-3 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm"
             >
@@ -205,7 +205,7 @@ function DocumentsContent() {
               : "Manage and review all uploaded contracts and legal agreements."}
           </p>
         </div>
-        <Link
+        <Link prefetch={false}
           href="/upload"
           className="bg-[#000000] text-[#FFFFFF] px-4 py-3 sm:py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm w-full sm:w-auto shrink-0"
         >
@@ -239,7 +239,7 @@ function DocumentsContent() {
         </div>
 
         {query && (
-          <Link
+          <Link prefetch={false}
             href="/documents"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] border border-[#000000] text-[10px] font-bold uppercase tracking-widest text-[#000000] hover:bg-[#EBEBEF] transition-colors"
           >
@@ -305,7 +305,7 @@ function DocumentsContent() {
                     <StatusBadge status={doc.status} />
                     <div className="flex items-center gap-2 shrink-0">
                       {doc.status === "COMPLETED" && (
-                        <Link
+                        <Link prefetch={false}
                           href={analyzeHref}
                           className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#000000] text-[#FFFFFF] text-[9px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors"
                         >
@@ -421,7 +421,7 @@ function DocumentsContent() {
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-2">
                           {doc.status === "COMPLETED" && (
-                            <Link
+                            <Link prefetch={false}
                               href={analyzeHref}
                               className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#000000] text-[#FFFFFF] text-[9px] font-bold uppercase tracking-widest hover:bg-[#333333] transition-colors"
                             >

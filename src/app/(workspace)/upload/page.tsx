@@ -149,7 +149,7 @@ export default function UploadPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-10 max-w-4xl mx-auto w-full min-w-0 flex-1 flex flex-col">
       <div className="mb-6 sm:mb-8">
-        <Link
+        <Link prefetch={false}
           href="/documents"
           className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#666666] hover:text-[#000000] transition-colors mb-4"
         >
@@ -341,14 +341,14 @@ export default function UploadPage() {
               <p className="text-[11px] text-[#666666] leading-relaxed mb-5">
                 By continuing, you accept full responsibility for your right to upload this file
                 under our{" "}
-                <Link
+                <Link prefetch={false}
                   href="/terms"
                   className="text-[#000000] font-semibold underline underline-offset-4 hover:opacity-70"
                 >
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link
+                <Link prefetch={false}
                   href="/disclaimer"
                   className="text-[#000000] font-semibold underline underline-offset-4 hover:opacity-70"
                 >

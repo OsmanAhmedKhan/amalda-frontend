@@ -189,14 +189,14 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto">
-          <Link
+          <Link prefetch={false}
             href="/analyze"
             className="min-h-[40px] inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 bg-[#FFFFFF] border border-[#D1D1D6] hover:border-[#000000] active:bg-[#F4F4F6] text-[#000000] text-[9px] min-[380px]:text-[10px] font-bold uppercase tracking-widest transition-colors whitespace-nowrap"
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
             <span>Risk Analysis</span>
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/upload"
             className="min-h-[40px] inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 bg-[#000000] hover:bg-[#262626] active:bg-[#333333] text-[#FFFFFF] text-[9px] min-[380px]:text-[10px] font-bold uppercase tracking-widest transition-colors whitespace-nowrap"
           >
@@ -224,7 +224,7 @@ export default function DashboardPage() {
             <div className="text-xs font-medium leading-relaxed">
               <span>{sampleNotice.text}</span>
               {sampleNotice.filename && (
-                <Link
+                <Link prefetch={false}
                   href={
                     sampleNotice.slug
                       ? `/analyze/${sampleNotice.slug}`
@@ -387,7 +387,7 @@ export default function DashboardPage() {
                 </span>
               </div>
 
-              <Link
+              <Link prefetch={false}
                 href="/documents"
                 className="text-[10px] font-bold uppercase tracking-widest text-[#000000] hover:opacity-65 transition-opacity inline-flex items-center gap-1 shrink-0 py-1"
               >
@@ -447,7 +447,7 @@ export default function DashboardPage() {
                   Upload your own contract or try a sample NDA to experience a full audit.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-                  <Link
+                  <Link prefetch={false}
                     href="/upload"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest"
                   >
@@ -505,14 +505,14 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#F4F4F6]">
                         <StatusIndicator status={doc.status} />
                         {doc.status === "COMPLETED" ? (
-                          <Link
+                          <Link prefetch={false}
                             href={analyzeHref}
                             className="min-h-[34px] inline-flex items-center justify-center gap-1 px-3 py-1.5 bg-[#000000] text-[#FFFFFF] text-[9px] font-bold uppercase tracking-widest hover:bg-[#333333] active:bg-[#262626] transition-colors shrink-0"
                           >
                             Analyze <ArrowUpRight className="w-3 h-3" />
                           </Link>
                         ) : (
-                          <Link
+                          <Link prefetch={false}
                             href="/documents"
                             className="min-h-[34px] inline-flex items-center gap-1 px-2 py-1.5 text-[9px] font-bold uppercase tracking-widest text-[#666666] hover:text-[#000000] transition-colors shrink-0"
                           >
@@ -576,7 +576,7 @@ export default function DashboardPage() {
                         Upload a contract or load our sample NDA to run a multi-agent risk audit immediately.
                       </p>
                       <div className="inline-flex items-center gap-2.5">
-                        <Link
+                        <Link prefetch={false}
                           href="/upload"
                           className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest hover:bg-[#262626] transition-colors"
                         >
@@ -641,14 +641,14 @@ export default function DashboardPage() {
                         </td>
                         <td className="px-6 py-3.5 text-right whitespace-nowrap">
                           {doc.status === "COMPLETED" ? (
-                            <Link
+                            <Link prefetch={false}
                               href={analyzeHref}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D1D1D6] bg-[#FFFFFF] text-[#000000] group-hover:bg-[#000000] group-hover:text-[#FFFFFF] group-hover:border-[#000000] text-[10px] font-bold uppercase tracking-widest transition-colors"
                             >
                               Analyze <ArrowUpRight className="w-3 h-3" />
                             </Link>
                           ) : (
-                            <Link
+                            <Link prefetch={false}
                               href="/documents"
                               className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#666666] hover:text-[#000000] transition-colors"
                             >
@@ -687,14 +687,14 @@ export default function DashboardPage() {
 
             <div className="p-4 sm:p-5">
               <div className="flex flex-col divide-y divide-[#EBEBEF] border border-[#D1D1D6]">
-                <Link
+                <Link prefetch={false}
                   href="/analyze"
                   className="min-h-[44px] px-3.5 py-3 flex items-center justify-between gap-2 bg-[#FFFFFF] hover:bg-[#000000] hover:text-[#FFFFFF] active:bg-[#262626] transition-colors group"
                 >
                   <span className="text-xs font-semibold">Run Risk Analysis</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#666666] group-hover:text-[#FFFFFF] shrink-0" />
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href="/documents"
                   className="min-h-[44px] px-3.5 py-3 flex items-center justify-between gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F6] active:bg-[#EBEBEF] transition-colors"
                 >
@@ -703,7 +703,7 @@ export default function DashboardPage() {
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#666666] shrink-0" />
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href="/upload"
                   className="min-h-[44px] px-3.5 py-3 flex items-center justify-between gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F6] active:bg-[#EBEBEF] transition-colors"
                 >

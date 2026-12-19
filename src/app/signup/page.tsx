@@ -36,7 +36,7 @@ export default function SignupPage() {
       {/* LEFT COLUMN */}
       <div className="w-full lg:w-[45%] xl:w-[40%] min-h-[100dvh] lg:min-h-0 lg:h-full flex flex-col relative z-10 bg-[#FFFFFF] shadow-[4px_0_24px_rgba(0,0,0,0.05)] lg:overflow-y-auto">
         <header className="px-5 sm:px-6 py-4 lg:hidden flex items-center justify-between border-b border-[#F4F4F6] shrink-0">
-          <Link
+          <Link prefetch={false}
             href="/"
             className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
           >
@@ -49,7 +49,7 @@ export default function SignupPage() {
 
         <main className="flex-1 flex flex-col justify-center px-5 sm:px-12 lg:px-16 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] max-w-md lg:max-w-none w-full mx-auto relative">
           <div className="hidden lg:flex items-center gap-2 mb-6 cursor-pointer hover:opacity-80 transition-opacity w-fit">
-            <Link href="/" className="flex items-center gap-2">
+            <Link prefetch={false} href="/" className="flex items-center gap-2">
               <div className="h-6 w-6 bg-[#000000] flex items-center justify-center shrink-0">
                 <Scale className="h-3 w-3 text-[#FFFFFF]" strokeWidth={2} />
               </div>
@@ -253,7 +253,7 @@ export default function SignupPage() {
                 <div className="mt-3 pt-3 border-t border-[#EBEBEF]">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#666666]">
                     Already have an account?{" "}
-                    <Link
+                    <Link prefetch={false}
                       href="/login"
                       className="text-[#000000] border-b border-[#000000] pb-0.5 hover:opacity-70 transition-opacity ml-1.5"
                     >

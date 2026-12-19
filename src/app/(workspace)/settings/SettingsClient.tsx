@@ -373,7 +373,7 @@ export default function SettingsClient({ initialData }: { initialData: SettingsI
             </div>
           </div>
 
-          <Link
+          <Link prefetch={false}
             href="/dashboard"
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 border border-[#FFFFFF]/25 text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest transition-colors shrink-0 whitespace-nowrap"
           >
@@ -639,7 +639,7 @@ export default function SettingsClient({ initialData }: { initialData: SettingsI
                       </p>
                     </div>
                     {initialData.hasCompletedProfile && (
-                      <Link
+                      <Link prefetch={false}
                         href="/dashboard"
                         className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#008800] border-b border-[#008800] self-start sm:self-auto shrink-0"
                       >

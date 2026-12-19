@@ -109,7 +109,7 @@ function LoginForm() {
         <div className="mt-4 pt-4 border-t border-[#EBEBEF]">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#666666]">
             Don&apos;t have an account?{" "}
-            <Link
+            <Link prefetch={false}
               href="/signup"
               className="text-[#000000] border-b border-[#000000] pb-0.5 hover:opacity-70 transition-opacity ml-1.5"
             >
@@ -128,7 +128,7 @@ export default function LoginPage() {
       {/* LEFT COLUMN */}
       <div className="w-full lg:w-[45%] xl:w-[40%] min-h-[100dvh] lg:min-h-0 lg:h-full flex flex-col relative z-10 bg-[#FFFFFF] shadow-[4px_0_24px_rgba(0,0,0,0.05)] lg:overflow-y-auto">
         <header className="px-5 sm:px-6 py-4 lg:hidden flex items-center justify-between border-b border-[#F4F4F6] shrink-0">
-          <Link href="/" className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+          <Link prefetch={false} href="/" className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
             <div className="h-5 w-5 bg-[#000000] flex items-center justify-center shrink-0">
               <Scale className="h-2.5 w-2.5 text-[#FFFFFF]" strokeWidth={2} />
             </div>
@@ -138,7 +138,7 @@ export default function LoginPage() {
 
         <main className="flex-1 flex flex-col justify-center px-5 sm:px-12 lg:px-16 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] max-w-md lg:max-w-none w-full mx-auto">
           <div className="hidden lg:flex items-center gap-2 mb-8 cursor-pointer hover:opacity-80 transition-opacity w-fit">
-            <Link href="/" className="flex items-center gap-2">
+            <Link prefetch={false} href="/" className="flex items-center gap-2">
               <div className="h-6 w-6 bg-[#000000] flex items-center justify-center shrink-0">
                 <Scale className="h-3 w-3 text-[#FFFFFF]" strokeWidth={2} />
               </div>
