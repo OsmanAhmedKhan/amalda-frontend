@@ -41,7 +41,7 @@ export default function WorkspaceShell({
   missingSetupItems = [],
 }: WorkspaceShellProps) {
   const pathname = usePathname();
-  const { shouldPrefetch, pollIntervalMs } = useNetworkProfile();
+  const { pollIntervalMs } = useNetworkProfile();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const mobileOpen = openPath === pathname;
   const setMobileOpen = (open: boolean) => setOpenPath(open ? pathname : null);
@@ -112,7 +112,7 @@ export default function WorkspaceShell({
         <div className="h-16 flex items-center justify-between px-5 sm:px-6 border-b border-[#D1D1D6] shrink-0">
           <Link
             href="/dashboard"
-            prefetch={shouldPrefetch}
+            prefetch={false}
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity min-w-0"
           >
@@ -146,7 +146,7 @@ export default function WorkspaceShell({
               <Link
                 key={href}
                 href={href}
-                prefetch={shouldPrefetch}
+                prefetch={false}
                 onClick={() => setMobileOpen(false)}
                 className={navLinkClass(href)}
               >
@@ -187,7 +187,7 @@ export default function WorkspaceShell({
             </span>
             <Link
               href="/settings"
-              prefetch={shouldPrefetch}
+              prefetch={false}
               onClick={() => setMobileOpen(false)}
               className={navLinkClass("/settings")}
             >

@@ -44,6 +44,7 @@ export function CTASection() {
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
               <Link
                 href="/signup"
+                prefetch={false}
                 className="bg-[#000000] text-[#F4F4F6] px-5 py-3 sm:px-6 sm:py-3.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2.5 transition-all hover:bg-[#333333] hover:shadow-lg hover:-translate-y-0.5 w-full sm:w-auto"
               >
                 Start for Free
@@ -52,6 +53,7 @@ export function CTASection() {
 
               <Link
                 href="/about"
+                prefetch={false}
                 className="bg-[#FFFFFF] border border-[#000000] text-[#000000] px-5 py-3 sm:px-6 sm:py-3.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2.5 transition-colors hover:bg-[#EBEBEF] w-full sm:w-auto shadow-sm"
               >
                 <Building2 className="h-3.5 w-3.5 text-[#666666] shrink-0" />

@@ -35,6 +35,7 @@ export function HeroSection() {
           <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto">
             <Link
               href="/analyze"
+              prefetch={false}
               className="bg-[#000000] text-[#F4F4F6] px-5 py-3 sm:px-6 sm:py-3.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2.5 transition-colors hover:bg-[#333333] w-full sm:w-auto"
             >
               Start Reviewing
@@ -43,6 +44,7 @@ export function HeroSection() {
 
             <Link
               href="/how-it-works"
+              prefetch={false}
               className="bg-[#FFFFFF] border border-[#D1D1D6] text-[#000000] px-5 py-3 sm:px-6 sm:py-3.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2.5 transition-colors hover:border-[#000000] w-full sm:w-auto"
             >
               <BookOpen className="h-3.5 w-3.5 text-[#666666] shrink-0" />
