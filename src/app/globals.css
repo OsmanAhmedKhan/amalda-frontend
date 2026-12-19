@@ -35,19 +35,34 @@
   display: none;
 }
 
-html,
-body {
+html {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-plus-jakarta), sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-y: none;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
   min-height: 100dvh;
   margin: 0;
   padding: 0;
-  overflow-x: clip;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), sans-serif;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: pan-x pan-y;
 }
 
 button,
@@ -56,6 +71,15 @@ input,
 select,
 textarea {
   touch-action: manipulation;
+}
+
+/* Prevent iOS Safari auto-zoom on form field focus */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 ::selection {

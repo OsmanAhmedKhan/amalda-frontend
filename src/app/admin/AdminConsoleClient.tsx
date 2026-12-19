@@ -111,10 +111,13 @@ export default function AdminConsoleClient({
   // Lock background scroll when viewer drawer or modal is open
   useEffect(() => {
     if (viewingDoc || pendingDelete) {
-      const prev = document.body.style.overflow;
+      const prevBody = document.body.style.overflow;
+      const prevHtml = document.documentElement.style.overflow;
       document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
       return () => {
-        document.body.style.overflow = prev;
+        document.body.style.overflow = prevBody;
+        document.documentElement.style.overflow = prevHtml;
       };
     }
   }, [viewingDoc, pendingDelete]);
@@ -288,10 +291,10 @@ export default function AdminConsoleClient({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F7F9] text-[#0A0A0C] font-sans antialiased flex flex-col overflow-x-clip">
+    <div className="min-h-[100dvh] w-full bg-[#F7F7F9] text-[#0A0A0C] font-sans antialiased flex flex-col">
       {/* Top Bar */}
-      <header className="h-16 bg-[#0A0A0C] text-[#FFFFFF] px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-3 sticky top-0 z-30 border-b border-[#1E1E24]">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <header className="h-14 sm:h-16 w-full bg-[#0A0A0C] text-[#FFFFFF] px-3.5 sm:px-8 lg:px-12 flex items-center justify-between gap-2.5 sm:gap-3 sticky top-0 z-30 border-b border-[#1E1E24] shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div className="h-6 w-6 bg-[#FFFFFF] flex items-center justify-center shrink-0">
             <Scale className="h-3 w-3 text-[#0A0A0C]" strokeWidth={2.2} />
           </div>
@@ -310,7 +313,7 @@ export default function AdminConsoleClient({
             onClick={handleRefresh}
             disabled={isRefreshing}
             aria-label="Refresh data"
-            className="h-9 px-3 bg-[#18181D] hover:bg-[#27272F] border border-[#2C2C35] text-xs font-medium text-[#FFFFFF] inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+            className="h-9 px-2.5 sm:px-3 bg-[#18181D] hover:bg-[#27272F] border border-[#2C2C35] text-xs font-medium text-[#FFFFFF] inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -319,7 +322,7 @@ export default function AdminConsoleClient({
           <form action={adminLockConsole}>
             <button
               type="submit"
-              className="h-9 px-3.5 bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-9 px-3 sm:px-3.5 bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>Lock</span>
@@ -328,11 +331,11 @@ export default function AdminConsoleClient({
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-5 sm:py-8 flex flex-col gap-5 sm:gap-6">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-4 sm:py-8 pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col gap-4 sm:gap-6 min-w-0">
         {/* Feedback Banner */}
         {feedback && (
           <div
-            className={`p-3.5 sm:p-4 border flex items-start justify-between gap-3 ${
+            className={`p-3.5 sm:p-4 border flex items-start justify-between gap-3 min-w-0 ${
               feedback.type === "success"
                 ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
                 : "bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]"
@@ -358,10 +361,10 @@ export default function AdminConsoleClient({
         )}
 
         {/* Summary Metrics */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-4 sm:p-5">
-            <div className="flex items-center justify-between text-[#71717A] mb-2">
-              <span className="text-[11px] font-medium">People</span>
+        <section className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full min-w-0">
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-3.5 sm:p-5 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-[#71717A] mb-2">
+              <span className="text-[11px] font-medium truncate">People</span>
               <Users className="w-4 h-4 shrink-0" />
             </div>
             <p className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
@@ -369,9 +372,9 @@ export default function AdminConsoleClient({
             </p>
           </div>
 
-          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-4 sm:p-5">
-            <div className="flex items-center justify-between text-[#71717A] mb-2">
-              <span className="text-[11px] font-medium">Documents</span>
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-3.5 sm:p-5 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-[#71717A] mb-2">
+              <span className="text-[11px] font-medium truncate">Documents</span>
               <FileText className="w-4 h-4 shrink-0" />
             </div>
             <div className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -384,9 +387,9 @@ export default function AdminConsoleClient({
             </div>
           </div>
 
-          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-4 sm:p-5">
-            <div className="flex items-center justify-between text-[#71717A] mb-2">
-              <span className="text-[11px] font-medium">Indexed Sections</span>
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-3.5 sm:p-5 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-[#71717A] mb-2">
+              <span className="text-[11px] font-medium truncate">Indexed Sections</span>
               <Database className="w-4 h-4 shrink-0" />
             </div>
             <p className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
@@ -394,9 +397,9 @@ export default function AdminConsoleClient({
             </p>
           </div>
 
-          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-4 sm:p-5">
-            <div className="flex items-center justify-between text-[#71717A] mb-2">
-              <span className="text-[11px] font-medium">Reviews Run</span>
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] p-3.5 sm:p-5 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-[#71717A] mb-2">
+              <span className="text-[11px] font-medium truncate">Reviews Run</span>
               <Activity className="w-4 h-4 shrink-0" />
             </div>
             <div className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -411,10 +414,10 @@ export default function AdminConsoleClient({
         </section>
 
         {/* Main Directory Card */}
-        <section className="bg-[#FFFFFF] border border-[#E4E4E7] overflow-hidden">
+        <section className="bg-[#FFFFFF] border border-[#E4E4E7] overflow-hidden w-full min-w-0">
           {/* Tabs & Search */}
-          <div className="p-3.5 sm:px-5 sm:py-4 border-b border-[#E4E4E7] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#FAFAFB]">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto">
+          <div className="p-3.5 sm:px-5 sm:py-4 border-b border-[#E4E4E7] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#FAFAFB] min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto min-w-0">
               <div className="grid grid-cols-2 sm:inline-flex border border-[#E4E4E7] bg-[#FFFFFF] w-full sm:w-auto">
                 <button
                   type="button"
@@ -424,7 +427,7 @@ export default function AdminConsoleClient({
                     setSearch("");
                     setPage(1);
                   }}
-                  className={`min-h-[40px] sm:min-h-[36px] px-4 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-[36px] px-3 sm:px-4 py-2 text-xs font-medium transition-colors cursor-pointer truncate ${
                     activeTab === "users"
                       ? "bg-[#0A0A0C] text-[#FFFFFF]"
                       : "text-[#52525B] hover:text-[#0A0A0C]"
@@ -439,7 +442,7 @@ export default function AdminConsoleClient({
                     setSearch("");
                     setPage(1);
                   }}
-                  className={`min-h-[40px] sm:min-h-[36px] px-4 py-2 text-xs font-medium border-l border-[#E4E4E7] transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-[36px] px-3 sm:px-4 py-2 text-xs font-medium border-l border-[#E4E4E7] transition-colors cursor-pointer truncate ${
                     activeTab === "documents"
                       ? "bg-[#0A0A0C] text-[#FFFFFF]"
                       : "text-[#52525B] hover:text-[#0A0A0C]"
@@ -469,7 +472,7 @@ export default function AdminConsoleClient({
               )}
             </div>
 
-            <div className="relative w-full md:w-80">
+            <div className="relative w-full md:w-80 min-w-0">
               <Search className="w-4 h-4 text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
@@ -585,10 +588,10 @@ export default function AdminConsoleClient({
               {/* Mobile Cards */}
               <div className="md:hidden divide-y divide-[#F0F0F3]">
                 {paginatedUsers.map((u) => (
-                  <div key={u.id} className="p-4 flex flex-col gap-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                  <div key={u.id} className="p-3.5 sm:p-4 flex flex-col gap-3 min-w-0">
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span className="text-sm font-semibold text-[#0A0A0C] truncate">
                             {u.full_name || "Unnamed User"}
                           </span>
@@ -606,7 +609,7 @@ export default function AdminConsoleClient({
                     </div>
 
                     {(u.job_title || u.organization || u.default_jurisdiction) && (
-                      <p className="text-xs text-[#52525B] leading-relaxed">
+                      <p className="text-xs text-[#52525B] leading-relaxed break-words">
                         {[u.job_title, u.organization, u.default_jurisdiction]
                           .filter(Boolean)
                           .join(" · ")}
@@ -620,8 +623,8 @@ export default function AdminConsoleClient({
                           onClick={() => handleViewUserFiles(u)}
                           className="h-10 px-3 border border-[#E4E4E7] bg-[#FAFAFB] active:bg-[#F0F0F3] text-xs font-medium text-[#0A0A0C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <FolderOpen className="w-3.5 h-3.5" />
-                          <span>
+                          <FolderOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">
                             {u.document_count} {u.document_count === 1 ? "file" : "files"}
                           </span>
                         </button>
@@ -644,8 +647,8 @@ export default function AdminConsoleClient({
                           }}
                           className="h-10 px-3 border border-[#FECACA] bg-[#FEF2F2] active:bg-[#FEE2E2] text-[#B91C1C] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Delete user</span>
+                          <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">Delete user</span>
                         </button>
                       )}
                     </div>
@@ -748,7 +751,7 @@ export default function AdminConsoleClient({
               {/* Mobile Cards */}
               <div className="md:hidden divide-y divide-[#F0F0F3]">
                 {paginatedDocs.map((d) => (
-                  <div key={d.id} className="p-4 flex flex-col gap-3">
+                  <div key={d.id} className="p-3.5 sm:p-4 flex flex-col gap-3 min-w-0">
                     <div className="min-w-0">
                       <div className="flex items-center justify-between gap-2 mb-1.5">
                         <div className="flex items-center gap-2">
@@ -776,7 +779,9 @@ export default function AdminConsoleClient({
                       </p>
                       <p className="text-xs text-[#71717A] mt-1 break-all">{d.owner_email}</p>
                       {d.error_message && (
-                        <p className="text-[11px] text-[#DC2626] mt-1">{d.error_message}</p>
+                        <p className="text-[11px] text-[#DC2626] mt-1 break-words">
+                          {d.error_message}
+                        </p>
                       )}
                     </div>
 
@@ -786,7 +791,7 @@ export default function AdminConsoleClient({
                         onClick={() => setViewingDoc(d)}
                         className="h-10 px-3 border border-[#E4E4E7] bg-[#FFFFFF] active:bg-[#F4F4F6] text-[#0A0A0C] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
                         <span>View file</span>
                       </button>
                       <button
@@ -797,7 +802,7 @@ export default function AdminConsoleClient({
                         }}
                         className="h-10 px-3 border border-[#FECACA] bg-[#FEF2F2] active:bg-[#FEE2E2] text-[#B91C1C] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5 shrink-0" />
                         <span>Delete</span>
                       </button>
                     </div>
@@ -813,9 +818,9 @@ export default function AdminConsoleClient({
             </>
           )}
 
-          {/* Touch-Friendly Pagination Footer (No Native Dropdowns) */}
+          {/* Touch-Friendly Pagination Footer */}
           {totalItems > 0 && (
-            <div className="px-4 sm:px-5 py-4 border-t border-[#E4E4E7] bg-[#FAFAFB] flex flex-col sm:flex-row items-center justify-between gap-3.5 text-xs text-[#52525B]">
+            <div className="px-3.5 sm:px-5 py-4 border-t border-[#E4E4E7] bg-[#FAFAFB] flex flex-col sm:flex-row items-center justify-between gap-3.5 text-xs text-[#52525B]">
               <div className="tabular-nums">
                 Showing <strong className="text-[#0A0A0C]">{startIdx + 1}</strong>–
                 <strong className="text-[#0A0A0C]">{endIdx}</strong> of{" "}
@@ -823,7 +828,6 @@ export default function AdminConsoleClient({
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
-                {/* Segmented Rows Per Page Control */}
                 <div className="inline-flex items-center gap-2">
                   <span className="text-[11px] text-[#71717A]">Rows</span>
                   <div
@@ -851,7 +855,6 @@ export default function AdminConsoleClient({
                   </div>
                 </div>
 
-                {/* Page Navigation */}
                 <div className="inline-flex items-center gap-1.5">
                   <button
                     type="button"
@@ -883,7 +886,7 @@ export default function AdminConsoleClient({
 
       {/* AMALDA Secure Document Viewer Drawer */}
       {viewingDoc && (
-        <div className="fixed inset-0 z-50 bg-[#0A0A0C]/70 backdrop-blur-xs flex justify-end">
+        <div className="fixed inset-0 z-50 w-full h-[100dvh] bg-[#0A0A0C]/75 flex justify-end overscroll-contain">
           <div className="w-full lg:w-[75vw] xl:w-[68vw] h-[100dvh] bg-[#FFFFFF] flex flex-col shadow-2xl lg:border-l border-[#27272F]">
             {/* Drawer Header */}
             <div className="px-3.5 sm:px-6 py-3 bg-[#0A0A0C] text-[#FFFFFF] flex items-center justify-between gap-3 shrink-0 border-b border-[#1E1E24]">
@@ -951,8 +954,8 @@ export default function AdminConsoleClient({
 
       {/* Typed-Confirmation Permanent Delete Modal */}
       {pendingDelete && (
-        <div className="fixed inset-0 z-[60] bg-[#0A0A0C]/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full sm:max-w-md bg-[#FFFFFF] border-t sm:border border-[#E4E4E7] shadow-2xl p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="fixed inset-0 z-[60] w-full h-[100dvh] bg-[#0A0A0C]/75 flex items-center justify-center p-3 sm:p-4 overscroll-contain">
+          <div className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-[#FFFFFF] border border-[#E4E4E7] shadow-2xl p-5 sm:p-7">
             <div className="flex items-start justify-between gap-3 mb-3.5">
               <div className="flex items-center gap-2.5 text-[#B91C1C]">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
@@ -1002,7 +1005,7 @@ export default function AdminConsoleClient({
                 type="button"
                 onClick={() => setPendingDelete(null)}
                 disabled={isDeleting}
-                className="h-11 sm:h-9 px-4 border border-[#E4E4E7] text-xs font-medium text-[#52525B] hover:text-[#0A0A0C] cursor-pointer"
+                className="min-h-[44px] h-11 sm:h-9 px-4 border border-[#E4E4E7] text-xs font-medium text-[#52525B] hover:text-[#0A0A0C] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1010,7 +1013,7 @@ export default function AdminConsoleClient({
                 type="button"
                 onClick={executePermanentDelete}
                 disabled={confirmInput.trim() !== expectedConfirmation || isDeleting}
-                className="h-11 sm:h-9 px-4 bg-[#DC2626] hover:bg-[#B91C1C] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                className="min-h-[44px] h-11 sm:h-9 px-4 bg-[#DC2626] hover:bg-[#B91C1C] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
               >
                 {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isDeleting ? "Deleting..." : "Delete permanently"}</span>

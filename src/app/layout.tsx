@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ReactQueryProvider } from "@/providers/query-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
+import ZoomLock from "@/components/ZoomLock";
 import { AUTHOR, CORE_KEYWORDS, SITE_NAME, SITE_URL, getGlobalJsonLd } from "@/lib/seo";
 
 const CookieConsentGate = dynamic(() => import("@/components/CookieConsentGate"));
@@ -85,6 +86,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  minimumScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   themeColor: "#000000",
 };
@@ -122,7 +126,7 @@ gtag('config', '${GA_MEASUREMENT_ID}');`,
           }}
         />
       </head>
-      <body className="font-sans antialiased bg-[#EBEBEF] min-h-[100dvh] overflow-x-clip">
+      <body className="font-sans antialiased bg-[#EBEBEF] min-h-[100dvh] w-full">
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe
@@ -132,6 +136,7 @@ gtag('config', '${GA_MEASUREMENT_ID}');`,
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
+        <ZoomLock />
         <JsonLd data={getGlobalJsonLd()} />
         <ReactQueryProvider>
           {children}
