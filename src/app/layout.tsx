@@ -126,7 +126,7 @@ gtag('config', '${GA_MEASUREMENT_ID}');`,
           }}
         />
       </head>
-      <body className="font-sans antialiased bg-[#EBEBEF] min-h-[100dvh] w-full">
+      <body className="font-sans antialiased bg-[#EBEBEF] min-h-[100svh] w-full">
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

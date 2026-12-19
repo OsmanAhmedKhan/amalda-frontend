@@ -8,7 +8,7 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#FFFFFF] text-[#0A0A0A] font-sans antialiased selection:bg-[#0A0A0A] selection:text-[#FFFFFF] flex flex-col justify-between relative overflow-x-hidden">
+    <div className="min-h-[100svh] w-full bg-[#FFFFFF] text-[#0A0A0A] font-sans antialiased selection:bg-[#0A0A0A] selection:text-[#FFFFFF] flex flex-col justify-between relative">
       {/* Subtle architectural radial glow */}
       <div
         aria-hidden="true"

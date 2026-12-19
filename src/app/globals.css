@@ -37,7 +37,6 @@
 
 html {
   width: 100%;
-  max-width: 100%;
   margin: 0;
   padding: 0;
   background-color: var(--background);
@@ -50,14 +49,12 @@ html {
 
 body {
   width: 100%;
-  max-width: 100%;
-  min-height: 100dvh;
+  min-height: 100svh;
   margin: 0;
   padding: 0;
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-plus-jakarta), sans-serif;
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;

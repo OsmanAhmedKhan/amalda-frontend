@@ -291,7 +291,7 @@ export default function AdminConsoleClient({
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#F7F7F9] text-[#0A0A0C] font-sans antialiased flex flex-col">
+    <div className="min-h-[100svh] w-full bg-[#F7F7F9] text-[#0A0A0C] font-sans antialiased flex flex-col">
       {/* Top Bar */}
       <header className="h-14 sm:h-16 w-full bg-[#0A0A0C] text-[#FFFFFF] px-3.5 sm:px-8 lg:px-12 flex items-center justify-between gap-2.5 sm:gap-3 sticky top-0 z-30 border-b border-[#1E1E24] shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">

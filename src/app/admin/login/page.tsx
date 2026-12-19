@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#0A0A0C] text-[#FFFFFF] font-sans antialiased flex flex-col selection:bg-[#FFFFFF] selection:text-[#0A0A0C]">
+    <div className="min-h-[100svh] w-full bg-[#0A0A0C] text-[#FFFFFF] font-sans antialiased flex flex-col selection:bg-[#FFFFFF] selection:text-[#0A0A0C]">
       {/* Minimal Header */}
       <header className="h-14 sm:h-16 w-full px-4 sm:px-10 flex items-center justify-between gap-2 border-b border-[#1E1E24] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
