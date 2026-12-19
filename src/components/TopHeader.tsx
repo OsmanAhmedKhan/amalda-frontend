@@ -49,7 +49,7 @@ function TopHeaderContent({
   missingSetupItems = [],
   onOpenMobileMenu,
 }: TopHeaderProps) {
-  const { isOffline, isConstrained, shouldPrefetch, pollIntervalMs } = useNetworkProfile();
+  const { isOffline, isConstrained, pollIntervalMs } = useNetworkProfile();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [hasLoadedPalette, setHasLoadedPalette] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -242,7 +242,7 @@ function TopHeaderContent({
                       <Link
                         key={`${notif.id}-${i}`}
                         href={notif.href}
-                        prefetch={shouldPrefetch}
+                        prefetch={false}
                         onClick={() => setShowNotifications(false)}
                         className="px-4 py-3 border-b border-[#F4F4F6] last:border-b-0 hover:bg-[#F9F9FB] flex items-start gap-3 transition-colors group"
                       >
@@ -294,7 +294,7 @@ function TopHeaderContent({
 
           <Link
             href="/upload"
-            prefetch={shouldPrefetch}
+            prefetch={false}
             aria-label="Upload Document"
             className="bg-[#000000] text-[#FFFFFF] h-9 w-9 sm:w-auto sm:h-10 sm:px-4 text-[10px] font-bold uppercase tracking-widest inline-flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors shadow-sm shrink-0"
           >
