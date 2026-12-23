@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, Fragment } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
+import { Component, type ReactNode, useState, useRef, useEffect, Fragment } from "react";
+import dynamic from "next/dynamic";
 import {
   ZoomIn,
   ZoomOut,
@@ -15,7 +13,41 @@ import {
 import { useNetworkProfile } from "@/hooks/useNetworkProfile";
 import { Skeleton } from "@/components/Skeleton";
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+// Dynamically loaded ONLY on desktop/tablet PDFs — mobile & low-end devices NEVER evaluate pdfjs-dist
+const DesktopPdfCanvas = dynamic(() => import("@/components/DesktopPdfCanvas"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full max-w-md mx-auto bg-white border border-[#D1D1D6] p-6 sm:p-8 mt-6 space-y-4">
+      <Skeleton className="h-5 w-2/3" />
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-11/12" />
+      <Skeleton className="h-3 w-4/5" />
+    </div>
+  ),
+});
+
+class PdfRendererErrorBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { onError: () => void; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 export interface ExtractedPage {
   pageNumber: number;
@@ -87,111 +119,6 @@ function renderHighlightedText(text: string, highlight?: string, isPulsing?: boo
   );
 }
 
-interface LazyPdfPageProps {
-  pageNum: number;
-  renderedWidth: number;
-  devicePixelRatio: number;
-  isPulsing: boolean;
-  forceMount: boolean;
-  rootMargin: string;
-  scrollRoot: HTMLDivElement | null;
-  textRenderer: (textItem: { str: string }, pageIndex: number) => string;
-  registerRef: (el: HTMLDivElement | null) => void;
-}
-
-function LazyPdfPage({
-  pageNum,
-  renderedWidth,
-  devicePixelRatio,
-  isPulsing,
-  forceMount,
-  rootMargin,
-  scrollRoot,
-  textRenderer,
-  registerRef,
-}: LazyPdfPageProps) {
-  const [hasEntered, setHasEntered] = useState(pageNum <= 2 || forceMount);
-  const localRef = useRef<HTMLDivElement | null>(null);
-
-  const shouldRender = hasEntered || forceMount;
-  const estimatedHeight = Math.round(renderedWidth * 1.294);
-
-  useEffect(() => {
-    if (shouldRender) return;
-    const el = localRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      const fallbackTimer = setTimeout(() => setHasEntered(true), 0);
-      return () => clearTimeout(fallbackTimer);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setHasEntered(true);
-          observer.disconnect();
-        }
-      },
-      { root: scrollRoot, rootMargin }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [shouldRender, scrollRoot, rootMargin]);
-
-  return (
-    <div
-      ref={(el) => {
-        localRef.current = el;
-        registerRef(el);
-      }}
-      style={
-        !shouldRender
-          ? { width: `${renderedWidth}px`, height: `${estimatedHeight}px` }
-          : undefined
-      }
-      className={`shadow-[0_4px_15px_rgba(0,0,0,0.45)] mb-3 sm:mb-5 bg-white relative transition-all duration-500 ${
-        isPulsing ? "ring-4 ring-[#F59E0B]" : ""
-      }`}
-    >
-      {shouldRender ? (
-        <Page
-          pageNumber={pageNum}
-          renderTextLayer={true}
-          renderAnnotationLayer={true}
-          devicePixelRatio={devicePixelRatio}
-          customTextRenderer={(textItem) =>
-            textRenderer(textItem as { str: string }, pageNum - 1)
-          }
-          width={renderedWidth}
-          className="bg-white"
-          loading={
-            <div
-              style={{ width: `${renderedWidth}px`, height: `${estimatedHeight}px` }}
-              className="p-6 sm:p-8 bg-white flex flex-col gap-4"
-            >
-              <Skeleton className="h-5 w-1/2" />
-              <Skeleton className="h-3 w-full" />
-              <Skeleton className="h-3 w-11/12" />
-              <Skeleton className="h-3 w-4/5" />
-            </div>
-          }
-        />
-      ) : (
-        <div className="w-full h-full p-6 sm:p-8 bg-white flex flex-col justify-between">
-          <div className="space-y-3">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-5/6" />
-          </div>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#999999]">
-            Page {pageNum}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function CustomDocumentViewer({
   fileUrl,
   mimeType = "application/pdf",
@@ -202,27 +129,38 @@ export default function CustomDocumentViewer({
   citationPulseId = 0,
 }: CustomDocumentViewerProps) {
   const { pdfDpr, isConstrained } = useNetworkProfile();
-  const [numPages, setNumPages] = useState<number | null>(null);
+  const docKey = `${fileUrl ?? ""}::${filename}`;
+
+  const [loadedPages, setLoadedPages] = useState<{ key: string; count: number } | null>(null);
+  const [failedDocKey, setFailedDocKey] = useState<string | null>(null);
+  const [fallbackPagesState, setFallbackPagesState] = useState<{
+    key: string;
+    pages: ExtractedPage[];
+  } | null>(null);
+
   const [scrolledPage, setScrolledPage] = useState<number>(targetPage || 1);
   const [containerWidth, setContainerWidth] = useState<number>(0);
   const [zoom, setZoom] = useState<number>(1);
   const [pulsingPage, setPulsingPage] = useState<number | null>(null);
   const [scrollRootEl, setScrollRootEl] = useState<HTMLDivElement | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.innerWidth < 768 : false
+    typeof window !== "undefined" ? window.innerWidth < 768 : true
   );
-  const [mobilePdfPages, setMobilePdfPages] = useState<ExtractedPage[]>([]);
-  const [isLoadingMobilePages, setIsLoadingMobilePages] = useState<boolean>(false);
+  const [isLoadingFallbackPages, setIsLoadingFallbackPages] = useState<boolean>(false);
 
   const pageRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  const numPages = loadedPages?.key === docKey ? loadedPages.count : null;
+  const pdfRenderFailed = failedDocKey === docKey;
+  const fallbackPdfPages = fallbackPagesState?.key === docKey ? fallbackPagesState.pages : [];
+
   const isPdf = mimeType === "application/pdf";
-  const useMobileTextReader = isMobileViewport && isPdf;
+  const useTextReader = isPdf && (isMobileViewport || pdfRenderFailed);
   const isBrowserImage =
     mimeType === "image/png" || mimeType === "image/jpeg" || mimeType === "image/webp";
 
-  const activeTextPages = useMobileTextReader ? mobilePdfPages : extractedPages;
+  const activeTextPages = useTextReader ? fallbackPdfPages : extractedPages;
 
   useEffect(() => {
     const checkViewport = () => setIsMobileViewport(window.innerWidth < 768);
@@ -230,37 +168,37 @@ export default function CustomDocumentViewer({
     return () => window.removeEventListener("resize", checkViewport);
   }, []);
 
-  // On mobile PDFs, fetch lightweight extracted text pages instead of mounting pdf.js
+  // Lightweight extracted text reader for mobile PDFs or legacy-browser fallback (zero pdf.js RAM)
   useEffect(() => {
-    if (!useMobileTextReader || !filename) return;
-    const controller = new AbortController();
+    if (!useTextReader || !filename) return;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     let cancelled = false;
 
-    const loadMobileChunks = async () => {
-      setIsLoadingMobilePages(true);
+    const loadChunks = async () => {
+      setIsLoadingFallbackPages(true);
       try {
         const res = await fetch(
           `/api/documents/file?doc=${encodeURIComponent(filename)}&chunks=1`,
-          { signal: controller.signal }
+          controller ? { signal: controller.signal } : undefined
         );
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled && Array.isArray(data?.extractedPages)) {
-          setMobilePdfPages(data.extractedPages);
+          setFallbackPagesState({ key: docKey, pages: data.extractedPages });
         }
       } catch {
         // Ignore abort / network errors
       } finally {
-        if (!cancelled) setIsLoadingMobilePages(false);
+        if (!cancelled) setIsLoadingFallbackPages(false);
       }
     };
 
-    loadMobileChunks();
+    loadChunks();
     return () => {
       cancelled = true;
-      controller.abort();
+      controller?.abort();
     };
-  }, [useMobileTextReader, filename]);
+  }, [useTextReader, filename, docKey]);
 
   useEffect(() => {
     const el = scrollContainerRef.current;
@@ -275,12 +213,21 @@ export default function CustomDocumentViewer({
       setContainerWidth(nextWidth);
     };
 
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(el);
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(updateWidth);
+      observer.observe(el);
+      return () => {
+        clearTimeout(initTimer);
+        observer.disconnect();
+      };
+    }
 
+    const resizeInitTimer = setTimeout(updateWidth, 0);
+    window.addEventListener("resize", updateWidth);
     return () => {
       clearTimeout(initTimer);
-      observer.disconnect();
+      clearTimeout(resizeInitTimer);
+      window.removeEventListener("resize", updateWidth);
     };
   }, []);
 
@@ -294,10 +241,15 @@ export default function CustomDocumentViewer({
     const scrollTimer = setTimeout(() => {
       setScrolledPage(targetPage);
       const markEl = pageEl.querySelector('mark[data-amalda-highlight="true"], mark');
-      if (markEl) {
-        markEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        pageEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      try {
+        if (markEl) {
+          markEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          pageEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } catch {
+        // Fallback for older mobile WebViews that reject scrollIntoView options object
+        (markEl || pageEl).scrollIntoView();
       }
 
       if (citationPulseId > 0) {
@@ -316,7 +268,7 @@ export default function CustomDocumentViewer({
     if (!scrollContainerRef.current) return;
     const container = scrollContainerRef.current;
     const scrollPosition = container.scrollTop + container.clientHeight / 2;
-    const totalCount = isPdf && !useMobileTextReader ? numPages || 1 : activeTextPages.length || 1;
+    const totalCount = isPdf && !useTextReader ? numPages || 1 : activeTextPages.length || 1;
 
     let activePage = 1;
     for (let i = 1; i <= totalCount; i++) {
@@ -332,14 +284,12 @@ export default function CustomDocumentViewer({
 
   if (!fileUrl) return null;
 
-  const pdfHighlightRegex = buildHighlightRegex(highlightText);
-
   const textRenderer = (textItem: { str: string }, pageIndex: number) => {
-    if (pdfHighlightRegex && targetPage === pageIndex + 1) {
-      if (pdfHighlightRegex.test(textItem.str)) {
-        pdfHighlightRegex.lastIndex = 0;
+    if (highlightText && targetPage === pageIndex + 1) {
+      const regex = buildHighlightRegex(highlightText);
+      if (regex) {
         return textItem.str.replace(
-          pdfHighlightRegex,
+          regex,
           `<mark data-amalda-highlight="true" style="background-color: #fde047; color: #0a0a0c; padding: 2px 3px; box-shadow: 0 0 0 2px rgba(245,158,11,0.55); font-weight: 700;">$1</mark>`
         );
       }
@@ -350,7 +300,7 @@ export default function CustomDocumentViewer({
   const effectiveBaseWidth = containerWidth > 0 ? containerWidth : 300;
   const renderedWidth = Math.floor(effectiveBaseWidth * zoom);
   const totalDisplayPages =
-    isPdf && !useMobileTextReader
+    isPdf && !useTextReader
       ? numPages || "-"
       : isBrowserImage
       ? 1
@@ -368,7 +318,7 @@ export default function CustomDocumentViewer({
             </span>
           </div>
 
-          {((isPdf && !useMobileTextReader) || isBrowserImage) && (
+          {((isPdf && !useTextReader) || isBrowserImage) && (
             <div className="flex items-center bg-[#171717] border border-[#404040] shrink-0">
               <button
                 type="button"
@@ -411,7 +361,7 @@ export default function CustomDocumentViewer({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {useMobileTextReader ? (
+          {useTextReader ? (
             <a
               href={fileUrl}
               target="_blank"
@@ -443,43 +393,28 @@ export default function CustomDocumentViewer({
         onScroll={handleScroll}
         className="flex-1 overflow-auto overscroll-contain touch-pan-x touch-pan-y p-2 sm:p-4 bg-[#525659]"
       >
-        {isPdf && !useMobileTextReader ? (
-          /* Desktop: full react-pdf canvas viewer */
-          <div className="w-max min-w-full flex flex-col items-center">
-            <Document
-              file={fileUrl}
-              onLoadSuccess={({ numPages }) => setNumPages(numPages)}
-              loading={
-                <div className="w-full max-w-md bg-white border border-[#D1D1D6] p-6 sm:p-8 mt-6 space-y-4">
-                  <Skeleton className="h-5 w-2/3" />
-                  <Skeleton className="h-3 w-full" />
-                  <Skeleton className="h-3 w-11/12" />
-                  <Skeleton className="h-3 w-4/5" />
-                </div>
-              }
-            >
-              {numPages &&
-                Array.from(new Array(numPages), (_el, index) => {
-                  const pageNum = index + 1;
-                  return (
-                    <LazyPdfPage
-                      key={`page_${pageNum}`}
-                      pageNum={pageNum}
-                      renderedWidth={renderedWidth}
-                      devicePixelRatio={pdfDpr}
-                      isPulsing={pulsingPage === pageNum}
-                      forceMount={Math.abs(pageNum - targetPage) <= 1}
-                      rootMargin={pdfObserverMargin}
-                      scrollRoot={scrollRootEl}
-                      textRenderer={textRenderer}
-                      registerRef={(el) => {
-                        pageRefs.current[pageNum] = el;
-                      }}
-                    />
-                  );
-                })}
-            </Document>
-          </div>
+        {isPdf && !useTextReader ? (
+          <PdfRendererErrorBoundary
+            key={docKey}
+            onError={() => setFailedDocKey(docKey)}
+          >
+            <DesktopPdfCanvas
+              fileUrl={fileUrl}
+              numPages={numPages}
+              renderedWidth={renderedWidth}
+              devicePixelRatio={pdfDpr}
+              pulsingPage={pulsingPage}
+              targetPage={targetPage}
+              pdfObserverMargin={pdfObserverMargin}
+              scrollRootEl={scrollRootEl}
+              textRenderer={textRenderer}
+              onLoadSuccess={(loaded) => setLoadedPages({ key: docKey, count: loaded })}
+              onLoadError={() => setFailedDocKey(docKey)}
+              registerPageRef={(pageNum, el) => {
+                pageRefs.current[pageNum] = el;
+              }}
+            />
+          </PdfRendererErrorBoundary>
         ) : isBrowserImage ? (
           <div className="w-max min-w-full flex flex-col items-center py-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -495,9 +430,9 @@ export default function CustomDocumentViewer({
             />
           </div>
         ) : (
-          /* Mobile PDFs + TXT/DOCX/Office: Lightweight Extracted Text Reader (zero OOM risk) */
+          /* Mobile PDFs + Legacy Browser Fallback + TXT/DOCX/Office: Lightweight Extracted Text Reader */
           <div className="max-w-3xl mx-auto flex flex-col gap-3 sm:gap-4 pb-8">
-            {isLoadingMobilePages ? (
+            {isLoadingFallbackPages ? (
               <div className="bg-white p-5 sm:p-8 shadow-md space-y-3">
                 <Skeleton className="h-4 w-1/3" />
                 <Skeleton className="h-3 w-full" />
@@ -512,7 +447,7 @@ export default function CustomDocumentViewer({
                   Text preview is unavailable for this file. Tap Open PDF above to view it in your
                   device&apos;s native PDF viewer.
                 </p>
-                {useMobileTextReader && (
+                {useTextReader && (
                   <a
                     href={fileUrl}
                     target="_blank"
