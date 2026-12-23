@@ -125,3 +125,66 @@ export async function signOutAllDevices() {
 
   redirect("/login");
 }
+
+export async function deleteMyAccount(
+  _prevState: SettingsState,
+  formData: FormData
+): Promise<SettingsState> {
+  const confirmation = ((formData.get("confirmation") as string) || "").trim();
+  if (confirmation !== "DELETE") {
+    return { error: 'Please type "DELETE" in capital letters to confirm account deletion.' };
+  }
+
+  const backendUrl = (
+    process.env.AMALDA_BACKEND_URL || "https://amalda-backend.onrender.com/api/v1"
+  ).replace(/\/$/, "");
+  const apiKey = process.env.AMALDA_BACKEND_API_KEY;
+
+  if (!apiKey) {
+    return { error: "Account deletion is temporarily unavailable. Please contact support." };
+  }
+
+  const supabase = await createClient();
+  const [
+    {
+      data: { user },
+      error: userError,
+    },
+    {
+      data: { session },
+    },
+  ] = await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
+
+  if (userError || !user?.id || !session?.access_token) {
+    return { error: "Your session has expired. Please sign in again." };
+  }
+
+  try {
+    const res = await fetch(`${backendUrl}/account/me`, {
+      method: "DELETE",
+      headers: {
+        "X-API-Key": apiKey,
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    });
+
+    if (!res.ok) {
+      let detail = "Unable to delete your account right now. Please try again.";
+      try {
+        const body = await res.json();
+        if (typeof body?.detail === "string") detail = body.detail;
+      } catch {
+        // Ignore non-JSON error body
+      }
+      return { error: detail };
+    }
+  } catch {
+    return { error: "Network error while deleting your account. Please try again." };
+  }
+
+  await supabase.auth.signOut({ scope: "local" });
+  const cookieStore = await cookies();
+  cookieStore.delete("amalda_display_name");
+
+  redirect("/login?deleted=1");
+}

@@ -8,6 +8,7 @@ import {
   updatePreferences,
   updatePassword,
   signOutAllDevices,
+  deleteMyAccount,
   type SettingsState,
 } from "./actions";
 import {
@@ -27,6 +28,7 @@ import {
   Check,
   ArrowRight,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 
 const OVERLAY_EVENT = "amalda:overlay-open";
@@ -294,9 +296,12 @@ export default function SettingsClient({ initialData }: { initialData: SettingsI
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [signingOutAll, setSigningOutAll] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteInput, setDeleteInput] = useState("");
 
   const [profileState, profileAction, isProfilePending] = useActionState(updateProfile, null);
   const [prefState, prefAction, isPrefPending] = useActionState(updatePreferences, null);
+  const [deleteState, deleteAction, isDeletePending] = useActionState(deleteMyAccount, null);
   const [passwordState, passwordAction, isPasswordPending] = useActionState(
     async (prevState: SettingsState, formData: FormData) => {
       const result = await updatePassword(prevState, formData);
@@ -373,7 +378,8 @@ export default function SettingsClient({ initialData }: { initialData: SettingsI
             </div>
           </div>
 
-          <Link prefetch={false}
+          <Link
+            prefetch={false}
             href="/dashboard"
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 border border-[#FFFFFF]/25 text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest transition-colors shrink-0 whitespace-nowrap"
           >
@@ -639,7 +645,8 @@ export default function SettingsClient({ initialData }: { initialData: SettingsI
                       </p>
                     </div>
                     {initialData.hasCompletedProfile && (
-                      <Link prefetch={false}
+                      <Link
+                        prefetch={false}
                         href="/dashboard"
                         className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#008800] border-b border-[#008800] self-start sm:self-auto shrink-0"
                       >
@@ -899,6 +906,87 @@ export default function SettingsClient({ initialData }: { initialData: SettingsI
                       {signingOutAll ? "Signing Out..." : "Sign Out Everywhere"}
                     </button>
                   </form>
+                </div>
+              </section>
+
+              {/* Danger Zone: Permanent Self-Service Account Deletion (Audit 12.3) */}
+              <section className="bg-[#FFFFFF] border border-[#FFCCCC] min-w-0">
+                <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#FFCCCC] bg-[#FFF5F5] flex items-center gap-2.5">
+                  <Trash2 className="w-4 h-4 text-[#CC0000] shrink-0" />
+                  <h2 className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#CC0000]">
+                    Delete Account &amp; Data
+                  </h2>
+                </div>
+
+                <div className="p-4 sm:p-6">
+                  <p className="text-xs sm:text-sm text-[#444444] leading-relaxed mb-4">
+                    Permanently delete your AMALDA Legal account along with all uploaded contracts,
+                    vector embeddings, and analysis history. This action cannot be undone.
+                  </p>
+
+                  {deleteState?.error && (
+                    <div className="flex items-start gap-2.5 p-3.5 bg-[#FFF0F0] border border-[#FFCCCC] mb-4">
+                      <AlertTriangle className="w-4 h-4 text-[#CC0000] shrink-0 mt-0.5" />
+                      <p className="text-xs text-[#CC0000] font-semibold break-words">
+                        {deleteState.error}
+                      </p>
+                    </div>
+                  )}
+
+                  {!showDeleteConfirm ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowDeleteConfirm(true)}
+                      className="min-h-[42px] px-4 py-2 border border-[#CC0000] bg-[#FFFFFF] hover:bg-[#CC0000] text-[#CC0000] hover:text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest transition-colors inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                      Delete My Account
+                    </button>
+                  ) : (
+                    <form
+                      action={deleteAction}
+                      className="p-4 bg-[#FFF5F5] border border-[#FFCCCC] flex flex-col gap-3 max-w-lg"
+                    >
+                      <label
+                        htmlFor="delete-account-confirm"
+                        className="text-[10px] font-bold uppercase tracking-widest text-[#CC0000]"
+                      >
+                        Type DELETE to permanently erase your account
+                      </label>
+                      <input
+                        id="delete-account-confirm"
+                        type="text"
+                        name="confirmation"
+                        required
+                        autoComplete="off"
+                        value={deleteInput}
+                        onChange={(e) => setDeleteInput(e.target.value)}
+                        placeholder="DELETE"
+                        className="w-full min-h-[42px] border border-[#FFCCCC] bg-[#FFFFFF] px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#CC0000]"
+                      />
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <button
+                          type="submit"
+                          disabled={isDeletePending || deleteInput.trim() !== "DELETE"}
+                          className="min-h-[42px] px-5 py-2 bg-[#CC0000] hover:bg-[#990000] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          {isDeletePending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                          {isDeletePending ? "Deleting..." : "Confirm Permanent Deletion"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isDeletePending}
+                          onClick={() => {
+                            setShowDeleteConfirm(false);
+                            setDeleteInput("");
+                          }}
+                          className="min-h-[42px] px-4 py-2 border border-[#D1D1D6] bg-[#FFFFFF] text-[#000000] text-[10px] font-bold uppercase tracking-widest hover:bg-[#F4F4F6] transition-colors cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </div>
               </section>
             </div>
