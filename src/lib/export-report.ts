@@ -1,4 +1,5 @@
 import { computeWordDiff } from "@/lib/word-diff";
+import { buildAnalysisPdfBlob } from "@/lib/export-pdf";
 
 export interface ExportableMessage {
   id: string;
@@ -82,7 +83,6 @@ function formatRichText(text: string): string {
       continue;
     }
 
-    // Fenced code block (with diff redline highlighting)
     if (trimmed.startsWith("```")) {
       const lang = trimmed.slice(3).trim().toLowerCase();
       const codeLines: string[] = [];
@@ -128,7 +128,6 @@ function formatRichText(text: string): string {
       continue;
     }
 
-    // Markdown Table (auto-stacks into labeled cards on mobile/tablet <= 768px)
     if (
       trimmed.includes("|") &&
       i + 1 < lines.length &&
@@ -161,7 +160,6 @@ function formatRichText(text: string): string {
       continue;
     }
 
-    // Blockquote
     if (trimmed.startsWith(">")) {
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith(">")) {
@@ -174,7 +172,6 @@ function formatRichText(text: string): string {
       continue;
     }
 
-    // Unordered list
     if (/^[-*•]\s+/.test(trimmed)) {
       const items: string[] = [];
       while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
@@ -185,7 +182,6 @@ function formatRichText(text: string): string {
       continue;
     }
 
-    // Ordered list
     if (/^\d+\.\s+/.test(trimmed)) {
       const startNum = parseInt(trimmed.match(/^(\d+)\.\s+/)?.[1] || "1", 10);
       const items: string[] = [];
@@ -197,7 +193,6 @@ function formatRichText(text: string): string {
       continue;
     }
 
-    // Paragraph
     const para: string[] = [];
     while (
       i < lines.length &&
@@ -268,17 +263,19 @@ function getSeverityTheme(pct: number) {
   return { bar: "#15803D", bg: "#F0FDF4", border: "#BBF7D0", text: "#166534", label: "LOW RISK" };
 }
 
-export function exportAnalysisReport({
+export async function exportAnalysisReport({
   documentName,
   threadId,
   messages,
   counselProfile,
-}: ExportReportParams): void {
+}: ExportReportParams): Promise<void> {
   const cleanMessages = messages.filter((m) => m.content && m.content.trim().length > 0);
   if (cleanMessages.length === 0) return;
 
-  const siteOrigin = typeof window !== "undefined" ? window.location.origin : "";
-  const siteHost = typeof window !== "undefined" ? window.location.host : "AMALDA Legal";
+  const siteOrigin =
+    typeof window !== "undefined" ? window.location.origin : "[https://amaldalegal.pages.dev](https://amaldalegal.pages.dev)";
+  const siteHost =
+    typeof window !== "undefined" ? window.location.host : "amaldalegal.pages.dev";
 
   const includeCitations = counselProfile?.includeCitations ?? true;
   const counselName = counselProfile?.fullName?.trim() || "Reviewing Counsel";
@@ -300,14 +297,24 @@ export function exportAnalysisReport({
     .replace(/[^a-zA-Z0-9]/g, "")
     .slice(0, 8)
     .toUpperCase()}`;
-  const safeFileBase = documentName.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
-  const downloadFilename = `AMALDA-Legal-Memo-${safeFileBase}-${reportId}.html`;
+
+  // Generate the native vector PDF up-front so "Save PDF" is a true 1-click download
+  const { pdfBlobUrl, pdfFilename } = await buildAnalysisPdfBlob({
+    documentName,
+    reportId,
+    generatedAt,
+    siteOrigin,
+    siteHost,
+    messages: cleanMessages,
+    counselProfile,
+  });
 
   const riskReports = cleanMessages.filter((m) => m.role === "assistant" && m.isRiskReport);
   const deepDives = cleanMessages.filter((m) => m.role === "assistant" && !m.isRiskReport);
   const primaryRisk = riskReports[0];
   const highestRisk = riskReports.reduce((max, m) => Math.max(max, m.risk_percentage || 0), 0);
   const overallTheme = getSeverityTheme(highestRisk);
+  const currentYear = new Date().getFullYear();
 
   const activeJurisdiction =
     primaryRisk?.metadata_jurisdiction ||
@@ -465,11 +472,9 @@ export function exportAnalysisReport({
     })
     .join("");
 
-  const originLinkHtml = siteOrigin
-    ? `<a href="${escapeHtml(siteOrigin)}" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(
-        siteHost
-      )}</a>`
-    : escapeHtml(siteHost);
+  const originLinkHtml = `<a href="${escapeHtml(siteOrigin)}" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(
+    siteHost
+  )}</a>`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -477,233 +482,96 @@ export function exportAnalysisReport({
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AMALDA Legal Memo — ${escapeHtml(documentName)}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet" />
   <style>
-    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: clip;
-      background: #F1F5F9;
-      color: #0B0F19;
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: clip;
+      background: #F1F5F9; color: #0B0F19;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      -webkit-text-size-adjust: 100%;
+      font-size: 14px; line-height: 1.65; -webkit-font-smoothing: antialiased;
     }
-
-    .page-shell {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
-      min-height: 100dvh;
-      overflow-x: clip;
-    }
-
+    .page-shell { position: relative; width: 100%; max-width: 100%; min-height: 100dvh; overflow-x: clip; }
     .watermark {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      contain: layout paint;
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .watermark-inner {
-      transform: rotate(-30deg);
-      font-size: clamp(20px, 5.5vw, 54px);
-      font-weight: 800;
-      letter-spacing: 0.24em;
-      color: rgba(11, 15, 25, 0.03);
-      white-space: nowrap;
-      text-transform: uppercase;
-      user-select: none;
-      border-top: 1px solid rgba(11, 15, 25, 0.035);
-      border-bottom: 1px solid rgba(11, 15, 25, 0.035);
+      transform: rotate(-30deg); font-size: clamp(20px, 5.5vw, 54px); font-weight: 800;
+      letter-spacing: 0.24em; color: rgba(11, 15, 25, 0.03); white-space: nowrap;
+      text-transform: uppercase; user-select: none;
+      border-top: 1px solid rgba(11, 15, 25, 0.035); border-bottom: 1px solid rgba(11, 15, 25, 0.035);
       padding: 10px 20px;
     }
-
     .action-bar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      width: 100%;
-      background: #0B0F19;
-      color: #FFFFFF;
-      padding: 10px clamp(12px, 3vw, 28px);
-      padding-top: max(10px, env(safe-area-inset-top));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      position: sticky; top: 0; z-index: 50; width: 100%; background: #0B0F19; color: #FFFFFF;
+      padding: 10px clamp(12px, 3vw, 28px); padding-top: max(10px, env(safe-area-inset-top));
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     .action-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      min-width: 0;
-      white-space: nowrap;
+      display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.14em; text-transform: uppercase; min-width: 0; white-space: nowrap;
     }
-    .action-subtitle {
-      font-weight: 500;
-      opacity: 0.78;
-      letter-spacing: 0.02em;
-      text-transform: none;
-    }
-    .action-dot {
-      width: 4px;
-      height: 4px;
-      background: #94A3B8;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-    .action-buttons {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .action-subtitle { font-weight: 500; opacity: 0.78; letter-spacing: 0.02em; text-transform: none; }
+    .action-dot { width: 4px; height: 4px; background: #94A3B8; border-radius: 999px; flex-shrink: 0; }
+    .action-buttons { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn {
-      appearance: none;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: transparent;
-      color: #F8FAFC;
-      padding: 7px 12px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: background 0.15s ease;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: 1px solid #FFFFFF; background: #FFFFFF; color: #0B0F19;
+      padding: 7px 14px; font-family: inherit; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+      transition: background 0.15s ease; white-space: nowrap;
     }
-    .btn:hover { background: rgba(255,255,255,0.1); }
-    .btn-primary { background: #FFFFFF; color: #0B0F19; border-color: #FFFFFF; }
-    .btn-primary:hover { background: #E2E8F0; }
-
+    .btn:hover { background: #E2E8F0; border-color: #E2E8F0; }
     .sheet {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 900px;
-      margin: 28px auto 48px auto;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      padding: clamp(20px, 4.5vw, 48px);
-      padding-bottom: max(28px, env(safe-area-inset-bottom));
-      box-shadow: 0 20px 50px rgba(11, 15, 25, 0.05);
-      min-width: 0;
+      position: relative; z-index: 1; width: 100%; max-width: 900px;
+      margin: 28px auto 48px auto; background: #FFFFFF; border: 1px solid #E2E8F0;
+      padding: clamp(20px, 4.5vw, 48px); padding-bottom: max(28px, env(safe-area-inset-bottom));
+      box-shadow: 0 20px 50px rgba(11, 15, 25, 0.05); min-width: 0;
     }
-
     .classification-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #64748B;
-      padding-bottom: 12px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid #E2E8F0;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #64748B; padding-bottom: 12px; margin-bottom: 18px; border-bottom: 1px solid #E2E8F0;
     }
-
     .dossier-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      border-bottom: 2px solid #0B0F19;
-      padding-bottom: 18px;
-      margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 16px; border-bottom: 2px solid #0B0F19; padding-bottom: 18px; margin-bottom: 20px;
     }
     .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark { width: 38px; height: 38px; background: #0B0F19; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #0B0F19; }
     .brand-sub { font-size: 11.5px; font-weight: 500; color: #64748B; margin-top: 2px; }
-    .memo-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 6px 12px;
-      border: 1px solid;
-      white-space: nowrap;
-    }
-
-    /* Executive Legal Memo Block */
+    .memo-badge { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border: 1px solid; white-space: nowrap; }
     .memo-grid {
-      display: grid;
-      grid-template-columns: 120px minmax(0, 1fr);
-      gap: 8px 16px;
-      padding: 16px 18px;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-left: 3px solid #0B0F19;
-      margin-bottom: 20px;
-      font-size: 12.5px;
+      display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 16px;
+      padding: 16px 18px; background: #F8FAFC; border: 1px solid #E2E8F0;
+      border-left: 3px solid #0B0F19; margin-bottom: 20px; font-size: 12.5px;
     }
-    .memo-key {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #64748B;
-      padding-top: 2px;
-    }
-    .memo-val {
-      font-weight: 600;
-      color: #0B0F19;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
+    .memo-key { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #64748B; padding-top: 2px; }
+    .memo-val { font-weight: 600; color: #0B0F19; overflow-wrap: anywhere; word-break: break-word; }
     .summary-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
     .summary-tile { border: 1px solid #E2E8F0; padding: 12px 14px; background: #FFFFFF; min-width: 0; }
     .summary-tile-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B; display: block; margin-bottom: 4px; }
     .summary-tile-val { font-size: 17px; font-weight: 700; color: #0B0F19; overflow-wrap: anywhere; }
-
     .entry-divider { display: flex; align-items: center; gap: 10px; margin: 28px 0 10px 0; }
     .entry-index { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: #FFFFFF; background: #0B0F19; padding: 2px 7px; flex-shrink: 0; }
     .entry-type { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
     .user-prompt { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 13px 16px; margin-bottom: 14px; min-width: 0; }
     .user-prompt-text { font-size: 13.5px; font-weight: 600; color: #0B0F19; overflow-wrap: anywhere; }
-
     .card { border: 1px solid #E2E8F0; background: #FFFFFF; margin-bottom: 20px; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
     .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 18px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
     .card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0B0F19; }
     .badge { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border: 1px solid #E2E8F0; white-space: nowrap; }
     .badge.neutral { background: #FFFFFF; color: #0B0F19; border-color: #CBD5E1; }
-
     .meta-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #E2E8F0; background: #FFFFFF; }
     .meta-item { padding: 12px 16px; border-right: 1px solid #F1F5F9; min-width: 0; }
     .meta-item:last-child { border-right: none; }
     .meta-label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B; margin-bottom: 3px; }
     .meta-value { font-size: 12.5px; font-weight: 600; color: #0B0F19; overflow-wrap: anywhere; }
-
     .metrics-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid #E2E8F0; background: #FAFBFC; }
     .metric-box { padding: 14px 16px; border-right: 1px solid #F1F5F9; min-width: 0; }
     .metric-box:last-child { border-right: none; }
@@ -713,44 +581,16 @@ export function exportAnalysisReport({
     .metric-val-sm { font-size: 13.5px; font-weight: 700; color: #0B0F19; }
     .progress-track { width: 100%; height: 6px; background: #E2E8F0; overflow: hidden; }
     .progress-fill { height: 100%; }
-
     .sub-block { border-top: 1px solid #F1F5F9; min-width: 0; }
     .sub-header { padding: 10px 18px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #334155; background: #F8FAFC; border-bottom: 1px solid #F1F5F9; }
     .sub-header-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .sub-body { padding: 16px 18px; font-size: 13.5px; color: #1E293B; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
-
-    /* Inline Redline Tracked Changes */
     .redline-stats { display: inline-flex; gap: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; text-transform: none; letter-spacing: 0; }
     .stat-del { color: #B91C1C; }
     .stat-ins { color: #047857; }
-    .inline-redline-body {
-      padding: 16px 18px;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 13.5px;
-      line-height: 1.85;
-      color: #1E293B;
-      background: #FFFFFF;
-      overflow-wrap: anywhere;
-    }
-    .inline-redline-del {
-      background: #FEF2F2;
-      color: #B91C1C;
-      text-decoration: line-through;
-      padding: 1px 4px;
-      margin: 0 2px;
-      border-radius: 2px;
-    }
-    .inline-redline-ins {
-      background: #ECFDF5;
-      color: #065F46;
-      text-decoration: none;
-      border-bottom: 1.5px solid #10B981;
-      padding: 1px 4px;
-      margin: 0 2px;
-      border-radius: 2px;
-      font-weight: 600;
-    }
-
+    .inline-redline-body { padding: 16px 18px; font-family: Georgia, "Times New Roman", serif; font-size: 13.5px; line-height: 1.85; color: #1E293B; background: #FFFFFF; overflow-wrap: anywhere; }
+    .inline-redline-del { background: #FEF2F2; color: #B91C1C; text-decoration: line-through; padding: 1px 4px; margin: 0 2px; border-radius: 2px; }
+    .inline-redline-ins { background: #ECFDF5; color: #065F46; text-decoration: none; border-bottom: 1.5px solid #10B981; padding: 1px 4px; margin: 0 2px; border-radius: 2px; font-weight: 600; }
     .md-p { margin: 0 0 11px 0; }
     .md-p:last-child { margin-bottom: 0; }
     .md-h { margin: 16px 0 6px 0; font-size: 14px; font-weight: 700; color: #0B0F19; }
@@ -766,14 +606,13 @@ export function exportAnalysisReport({
     .md-table tr:last-child td { border-bottom: none; }
     .inline-code { background: #F1F5F9; border: 1px solid #E2E8F0; padding: 1px 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; overflow-wrap: anywhere; }
     .md-del { color: #B91C1C; background: #FEF2F2; text-decoration: line-through; padding: 0 3px; }
-    .md-code-block { margin: 14px 0; border: 1px solid #E2E8F0; background: #F8FAFC; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.55; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .md-code-block { margin: 14px 0; border: 1px solid #E2E8F0; background: #F8FAFC; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.55; max-width: 100%; overflow-x: auto; }
     .md-pre { padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 14px 0; }
     .md-diff-line { padding: 6px 12px; border-bottom: 1px solid #F1F5F9; white-space: pre-wrap; overflow-wrap: anywhere; }
     .md-diff-line:last-child { border-bottom: none; }
     .md-diff-del { background: #FEF2F2; color: #991B1B; border-left: 3px solid #DC2626; }
     .md-diff-add { background: #ECFDF5; color: #065F46; border-left: 3px solid #16A34A; }
     .md-diff-hdr { background: #F1F5F9; color: #0B0F19; font-weight: 700; }
-
     .redline-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #E2E8F0; }
     .redline-col { padding: 16px 18px; min-width: 0; }
     .redline-orig { background: #FEF2F2; border-right: 1px solid #FECACA; }
@@ -783,26 +622,18 @@ export function exportAnalysisReport({
     .redline-title.green { color: #166534; }
     .redline-quote { font-family: Georgia, "Times New Roman", serif; font-size: 13px; color: #7F1D1D; line-height: 1.65; overflow-wrap: anywhere; }
     .redline-text { font-size: 13px; color: #14532D; font-weight: 500; line-height: 1.65; overflow-wrap: anywhere; }
-
     .citations-bar { padding: 12px 18px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .citations-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
     .citations-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .citation-pill { background: #FFFFFF; border: 1px solid #CBD5E1; color: #0B0F19; padding: 2px 9px; font-size: 11px; font-weight: 600; }
-
     .dossier-footer { margin-top: 32px; padding-top: 16px; border-top: 1.5px solid #0B0F19; font-size: 11px; color: #64748B; line-height: 1.65; }
     .dossier-footer strong { color: #0B0F19; }
     .footer-provenance { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #F1F5F9; font-size: 10.5px; color: #94A3B8; }
-    .footer-link { color: #475569; text-decoration: none; font-weight: 600; }
+    .footer-link { color: #334155; text-decoration: none; font-weight: 600; }
     .footer-link:hover { text-decoration: underline; }
-
     @media (max-width: 768px) {
       html, body { background: #FFFFFF; font-size: 13.5px; }
-      .sheet {
-        margin: 0;
-        border: none;
-        box-shadow: none;
-        padding: 18px 14px 32px 14px;
-      }
+      .sheet { margin: 0; border: none; box-shadow: none; padding: 18px 14px 32px 14px; }
       .memo-grid { grid-template-columns: 1fr; gap: 4px; }
       .memo-key { margin-top: 6px; }
       .memo-key:first-child { margin-top: 0; }
@@ -810,46 +641,11 @@ export function exportAnalysisReport({
       .meta-strip, .metrics-grid, .redline-grid { grid-template-columns: 1fr; }
       .meta-item, .metric-box, .redline-orig { border-right: none; border-bottom: 1px solid #E2E8F0; }
       .meta-item:last-child, .metric-box:last-child { border-bottom: none; }
-
-      .md-table-wrap { border: none; overflow-x: visible; margin: 12px 0; }
-      .md-table, .md-table tbody, .md-table tr, .md-table td { display: block; width: 100%; }
-      .md-table thead { display: none; }
-      .md-table tr { border: 1px solid #E2E8F0; background: #FAFBFC; margin-bottom: 10px; }
-      .md-table tr:last-child { margin-bottom: 0; }
-      .md-table td { border-right: none; border-bottom: 1px solid #E2E8F0; padding: 10px 12px; background: #FFFFFF; }
-      .md-table td::before {
-        content: attr(data-label);
-        display: block;
-        font-size: 9.5px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #64748B;
-        margin-bottom: 4px;
-      }
-      .md-table td:last-child { border-bottom: none; }
     }
-
     @media (max-width: 540px) {
       .action-subtitle, .action-dot { display: none; }
       .action-bar { padding: 9px 12px; }
-      .btn { padding: 6px 10px; font-size: 10.5px; }
-      .sheet { padding: 14px 12px 28px 12px; }
-      .card-header, .sub-header, .sub-body, .inline-redline-body, .citations-bar, .redline-col, .meta-item, .metric-box {
-        padding-left: 12px;
-        padding-right: 12px;
-      }
-    }
-
-    @media (max-width: 340px) {
-      .summary-strip { grid-template-columns: 1fr; }
-    }
-
-    @media print {
-      html, body { background: #FFFFFF; font-size: 13px; }
-      .action-bar { display: none !important; }
-      .sheet { max-width: 100%; margin: 0; padding: 0; border: none; box-shadow: none; }
-      .avoid-break { break-inside: avoid; }
+      .btn { padding: 6px 12px; font-size: 10.5px; }
     }
   </style>
 </head>
@@ -866,8 +662,7 @@ export function exportAnalysisReport({
         <span class="action-subtitle">Executive Legal Memorandum</span>
       </div>
       <div class="action-buttons">
-        <button class="btn btn-primary" onclick="window.print()">Save PDF</button>
-        <button class="btn" id="download-btn">Download</button>
+        <a class="btn" href="${escapeHtml(pdfBlobUrl)}" download="${escapeHtml(pdfFilename)}">Save PDF</a>
       </div>
     </div>
 
@@ -899,13 +694,10 @@ export function exportAnalysisReport({
       <div class="memo-grid">
         <div class="memo-key">Subject</div>
         <div class="memo-val">${escapeHtml(documentName)}</div>
-
         <div class="memo-key">Prepared By</div>
         <div class="memo-val">${escapeHtml(preparedBy)}</div>
-
         <div class="memo-key">Jurisdiction</div>
         <div class="memo-val">${escapeHtml(activeJurisdiction)}</div>
-
         <div class="memo-key">Date</div>
         <div class="memo-val">${escapeHtml(generatedAt)}</div>
       </div>
@@ -936,42 +728,33 @@ export function exportAnalysisReport({
       <footer class="dossier-footer">
         <strong>Notice:</strong> This memorandum was generated using AMALDA Legal automated contract review. It is intended to assist legal review and does not constitute formal legal advice. Qualified legal counsel should verify all findings and revisions prior to execution.
         <div class="footer-provenance">
-          <span>Generated via ${originLinkHtml}</span>
+          <span>&copy; ${currentYear} AMALDA Legal. All rights reserved. &middot; Generated via ${originLinkHtml}</span>
           <span>${escapeHtml(reportId)} &middot; Confidential</span>
         </div>
       </footer>
     </main>
   </div>
-
-  <script>
-    document.getElementById("download-btn")?.addEventListener("click", function () {
-      const blob = new Blob([document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = ${JSON.stringify(downloadFilename)};
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-  </script>
 </body>
 </html>`;
 
-  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-  const blobUrl = URL.createObjectURL(blob);
+  const htmlBlob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const htmlBlobUrl = URL.createObjectURL(htmlBlob);
 
-  const reportWindow = window.open(blobUrl, "_blank", "noopener,noreferrer");
+  const reportWindow = window.open(htmlBlobUrl, "_blank", "noopener,noreferrer");
 
+  // If popup blocker prevents the preview tab, download the native PDF directly (never HTML)
   if (!reportWindow) {
     const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = downloadFilename;
+    a.href = pdfBlobUrl;
+    a.download = pdfFilename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   }
 
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+  // Keep both blobs alive long enough for the user to inspect & click Save PDF
+  setTimeout(() => {
+    URL.revokeObjectURL(htmlBlobUrl);
+    URL.revokeObjectURL(pdfBlobUrl);
+  }, 10 * 60_000);
 }

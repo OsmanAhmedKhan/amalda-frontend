@@ -712,6 +712,7 @@ export default function AnalysisWorkspace({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -1048,14 +1049,21 @@ export default function AnalysisWorkspace({
   };
 
   const handleExportReport = async () => {
-    if (messages.length === 0) return;
-    const { exportAnalysisReport } = await import("@/lib/export-report");
-    exportAnalysisReport({
-      documentName: activeDoc || "Legal Document",
-      threadId,
-      messages,
-      counselProfile: userProfile,
-    });
+    if (messages.length === 0 || isExporting) return;
+    setIsExporting(true);
+    try {
+      const { exportAnalysisReport } = await import("@/lib/export-report");
+      await exportAnalysisReport({
+        documentName: activeDoc || "Legal Document",
+        threadId,
+        messages,
+        counselProfile: userProfile,
+      });
+    } catch (error) {
+      console.error("Failed to generate PDF memorandum:", error);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const renderVisualMetrics = (msg: ChatMessage) => {
@@ -1415,11 +1423,15 @@ export default function AnalysisWorkspace({
               <button
                 type="button"
                 onClick={handleExportReport}
-                disabled={isAnalyzing}
+                disabled={isAnalyzing || isExporting}
                 className="min-h-[36px] flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-800 hover:text-white hover:bg-black border border-gray-300 hover:border-black bg-gray-50 px-2.5 py-1.5 transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export</span>
+                {isExporting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span>{isExporting ? "Preparing..." : "Export"}</span>
               </button>
             )}
           </div>
