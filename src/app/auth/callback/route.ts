@@ -18,14 +18,22 @@ function getRedirectBase(requestOrigin: string): string {
 
 function sanitizeNextPath(rawNext: string | null): string {
   if (!rawNext) return "/dashboard";
+  const trimmed = rawNext.trim();
   if (
-    rawNext.startsWith("/") &&
-    !rawNext.startsWith("//") &&
-    !rawNext.includes("\\")
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.includes("\\") &&
+    !/[\r\n\t]/.test(trimmed)
   ) {
-    return rawNext;
+    return trimmed;
   }
   return "/dashboard";
+}
+
+function noStoreRedirect(url: string): NextResponse {
+  const res = NextResponse.redirect(url);
+  res.headers.set("Cache-Control", "private, no-store");
+  return res;
 }
 
 export async function GET(request: NextRequest) {
@@ -62,9 +70,9 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      return NextResponse.redirect(`${redirectBase}${next}`);
+      return noStoreRedirect(`${redirectBase}${next}`);
     }
   }
 
-  return NextResponse.redirect(`${redirectBase}/login?error=OAuthSessionFailed`);
+  return noStoreRedirect(`${redirectBase}/login?error=OAuthSessionFailed`);
 }

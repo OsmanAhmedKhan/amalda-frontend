@@ -18,6 +18,8 @@ const CONSENT_STORAGE_KEY = "amalda_cookie_consent_session_v2";
 const CONSENT_COOKIE_NAME = "amalda_cookie_consent";
 const CONSENT_EVENT = "amalda:consent-change";
 const EXEMPT_ROUTES = ["/privacy", "/terms", "/disclaimer"];
+const GA_MEASUREMENT_ID = "G-T57YYP2JR3";
+const GTM_CONTAINER_ID = "GTM-W4CZ54LL";
 
 function getSupabaseBrowserClient() {
   return createBrowserClient(
@@ -147,6 +149,38 @@ export default function CookieConsentGate() {
     };
   }, [pathname]);
 
+  // Load GA4 & GTM strictly after explicit user consent (Audit 12.2)
+  useEffect(() => {
+    if (status !== "accepted") return;
+    if (document.getElementById("amalda-ga4-script")) return;
+
+    const w = window as unknown as {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+    };
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+
+    const gtmScript = document.createElement("script");
+    gtmScript.id = "amalda-gtm-script";
+    gtmScript.async = true;
+    gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
+    document.head.appendChild(gtmScript);
+
+    const gaScript = document.createElement("script");
+    gaScript.id = "amalda-ga4-script";
+    gaScript.async = true;
+    gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+    document.head.appendChild(gaScript);
+
+    const gtag = (...args: unknown[]) => {
+      w.dataLayer!.push(args);
+    };
+    w.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", GA_MEASUREMENT_ID, { anonymize_ip: true });
+  }, [status]);
+
   const handleAccept = async () => {
     try {
       const supabase = getSupabaseBrowserClient();
@@ -206,7 +240,6 @@ export default function CookieConsentGate() {
 
         {/* Content */}
         {status === "rejected" ? (
-          /* DECLINED STATE */
           <div className="p-4 sm:p-7">
             <div className="h-9 w-9 sm:h-10 sm:w-10 bg-[#F4F4F6] border border-[#D1D1D6] flex items-center justify-center mb-3 sm:mb-4">
               <Ban className="w-4 h-4 sm:w-5 sm:h-5 text-[#000000]" />
@@ -267,7 +300,6 @@ export default function CookieConsentGate() {
             </div>
           </div>
         ) : (
-          /* PENDING CONSENT STATE */
           <div className="p-4 sm:p-7">
             <h2
               id="amalda-consent-title"
@@ -281,7 +313,6 @@ export default function CookieConsentGate() {
               private workspace, and remember your review settings. Please accept to continue.
             </p>
 
-            {/* Clear Breakdown */}
             <div className="border border-[#E5E5EA] divide-y divide-[#E5E5EA] mb-3.5 sm:mb-5 bg-[#FAFAFA]">
               <div className="p-2.5 sm:p-3.5 flex items-start gap-2.5 sm:gap-3">
                 <Lock className="w-4 h-4 text-[#000000] shrink-0 mt-0.5" />
