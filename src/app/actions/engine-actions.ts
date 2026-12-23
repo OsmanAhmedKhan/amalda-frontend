@@ -1,8 +1,18 @@
 "use server";
 
-import { UploadResponse, QueryRequest, QueryResponse } from "@/types/api";
+import {
+  UploadResponse,
+  UploadActionResult,
+  QueryRequest,
+  QueryResponse,
+} from "@/types/api";
 import { createClient } from "@/lib/supabase/server";
 import { encodeDocumentSlug } from "@/lib/slug";
+import {
+  validateUploadFile,
+  SUPPORTED_FORMATS_LABEL,
+  sanitizeUserErrorMessage,
+} from "@/lib/file-validation";
 
 function getBackendConfig() {
   const backendUrl = (
@@ -138,7 +148,7 @@ async function getAuthContext(isJson = true): Promise<{
 
 async function extractErrorDetail(response: Response): Promise<string> {
   if (response.status === 503) {
-    return "Backend server is waking up or restarting on Render. Please wait 30 seconds and try again.";
+    return "The processing service is waking up. Please wait 30 seconds and try again.";
   }
 
   try {
@@ -152,20 +162,141 @@ async function extractErrorDetail(response: Response): Promise<string> {
   return response.statusText || `HTTP ${response.status}`;
 }
 
-export async function uploadDocumentAction(formData: FormData): Promise<UploadResponse> {
-  const { backendUrl, headers } = await getAuthContext(false);
-  const response = await fetch(`${backendUrl}/documents/upload`, {
-    method: "POST",
-    headers,
-    body: formData,
-  });
+function mapUploadHttpError(
+  status: number,
+  detail: string
+): { error: string; code: NonNullable<Extract<UploadActionResult, { ok: false }>["code"]> } {
+  const lower = detail.toLowerCase();
 
-  if (!response.ok) {
-    const detail = await extractErrorDetail(response);
-    throw new Error(`Ingestion Engine Error: ${detail}`);
+  if (status === 415 || lower.includes("unsupported") || lower.includes("unsafe file")) {
+    return {
+      code: "UNSUPPORTED_FILE",
+      error: `This file format is not supported. Please upload a ${SUPPORTED_FORMATS_LABEL} file.`,
+    };
   }
 
-  return response.json();
+  if (status === 413 || lower.includes("too large") || lower.includes("maximum size")) {
+    return {
+      code: "FILE_TOO_LARGE",
+      error: "File is too large. Maximum allowed size is 10 MB.",
+    };
+  }
+
+  if (status === 400 && (lower.includes("empty") || lower.includes("0 bytes"))) {
+    return {
+      code: "EMPTY_FILE",
+      error: "This file is empty. Please upload a document with readable content.",
+    };
+  }
+
+  if (status === 401 || status === 403) {
+    return {
+      code: "UNAUTHORIZED",
+      error: "Your session has expired. Please sign in again to upload documents.",
+    };
+  }
+
+  if (status === 429) {
+    return {
+      code: "SERVER_BUSY",
+      error: "Too many uploads in a short time. Please wait a minute and try again.",
+    };
+  }
+
+  if (status === 503 || status === 502 || status === 504) {
+    return {
+      code: "SERVER_BUSY",
+      error: "The document service is waking up. Please wait 30 seconds and try again.",
+    };
+  }
+
+  return {
+    code: "UPLOAD_FAILED",
+    error: sanitizeUserErrorMessage(
+      detail,
+      "Unable to upload this document right now. Please try again."
+    ),
+  };
+}
+
+/**
+ * Enterprise-grade Server Action for document uploads.
+ * NEVER throws to the client (prevents Next.js production Minified React error #441).
+ * Performs full server-side validation (empty, size, extension, magic bytes) before forwarding.
+ */
+export async function uploadDocumentAction(
+  formData: FormData
+): Promise<UploadActionResult> {
+  try {
+    const rawEntry = formData.get("file");
+    if (!(rawEntry instanceof File)) {
+      return {
+        ok: false,
+        code: "EMPTY_FILE",
+        error: "No file was received. Please select a document and try again.",
+      };
+    }
+
+    // Strict Server-Side Validation (blocks direct/forged requests & mobile picker bypasses)
+    const validation = await validateUploadFile(rawEntry);
+    if (!validation.valid) {
+      return {
+        ok: false,
+        code: validation.code ?? "UNSUPPORTED_FILE",
+        error:
+          validation.error ||
+          `This file format is not supported. Please upload a ${SUPPORTED_FORMATS_LABEL} file.`,
+      };
+    }
+
+    let backendUrl: string;
+    let headers: Record<string, string>;
+    try {
+      const auth = await getAuthContext(false);
+      backendUrl = auth.backendUrl;
+      headers = auth.headers;
+    } catch (authErr) {
+      console.error("[uploadDocumentAction] Auth/config error:", authErr);
+      return {
+        ok: false,
+        code: "UNAUTHORIZED",
+        error: "Please sign in to upload documents.",
+      };
+    }
+
+    // Rebuild a clean FormData payload containing only the validated file
+    const forwardForm = new FormData();
+    forwardForm.append("file", rawEntry, rawEntry.name);
+
+    const response = await fetch(`${backendUrl}/documents/upload`, {
+      method: "POST",
+      headers,
+      body: forwardForm,
+    });
+
+    if (!response.ok) {
+      const detail = await extractErrorDetail(response);
+      console.warn(
+        `[uploadDocumentAction] Backend rejected upload (${response.status}): ${detail}`
+      );
+      const mapped = mapUploadHttpError(response.status, detail);
+      return {
+        ok: false,
+        code: mapped.code,
+        error: mapped.error,
+      };
+    }
+
+    const data: UploadResponse = await response.json();
+    return { ok: true, data };
+  } catch (err) {
+    console.error("[uploadDocumentAction] Unexpected upload failure:", err);
+    return {
+      ok: false,
+      code: "UPLOAD_FAILED",
+      error: "We could not complete your upload due to a network or server issue. Please try again.",
+    };
+  }
 }
 
 export async function loadSampleNdaAction(): Promise<{

@@ -21,6 +21,24 @@ export interface UploadResponse {
   task_id?: string;
 }
 
+export type UploadActionResult =
+  | {
+      ok: true;
+      data: UploadResponse;
+    }
+  | {
+      ok: false;
+      error: string;
+      code?:
+        | "UNSUPPORTED_FILE"
+        | "FILE_TOO_LARGE"
+        | "EMPTY_FILE"
+        | "INVALID_CONTENT"
+        | "UNAUTHORIZED"
+        | "SERVER_BUSY"
+        | "UPLOAD_FAILED";
+    };
+
 export interface TaskStatusResponse {
   task_id: string;
   status: string;

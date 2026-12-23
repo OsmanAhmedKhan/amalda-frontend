@@ -15,6 +15,12 @@ import {
   Check,
 } from "lucide-react";
 import { uploadDocumentAction } from "@/app/actions/engine-actions";
+import {
+  FILE_INPUT_ACCEPT,
+  SUPPORTED_FORMATS_LABEL,
+  validateUploadFile,
+  sanitizeUserErrorMessage,
+} from "@/lib/file-validation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -90,22 +96,28 @@ export default function UploadPage() {
         fileInputRef.current.click();
       }
     } else if (action.type === "drop") {
-      validateAndSetFile(action.file);
+      void validateAndSetFile(action.file);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      validateAndSetFile(e.target.files[0]);
+      void validateAndSetFile(e.target.files[0]);
     }
   };
 
-  const validateAndSetFile = (selectedFile: File) => {
+  const validateAndSetFile = async (selectedFile: File) => {
     setError(null);
     setSuccess(null);
 
-    if (selectedFile.size > 10 * 1024 * 1024) {
-      setError("File is too large. Maximum size is 10MB.");
+    const check = await validateUploadFile(selectedFile);
+    if (!check.valid) {
+      setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setError(
+        check.error ||
+          `This file is not supported. Please upload a ${SUPPORTED_FORMATS_LABEL} file.`
+      );
       return;
     }
 
@@ -125,24 +137,59 @@ export default function UploadPage() {
     setIsUploading(true);
     setError(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-
     try {
-      const response = await uploadDocumentAction(formData);
-      const uploadedName = response.filename || file.name;
-      setSuccess(response.message || "Document uploaded successfully!");
+      // Re-verify client-side before sending over the network
+      const check = await validateUploadFile(file);
+      if (!check.valid) {
+        setError(
+          check.error ||
+            `This file is not supported. Please upload a ${SUPPORTED_FORMATS_LABEL} file.`
+        );
+        setFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const result = await uploadDocumentAction(formData);
+
+      if (!result || !result.ok) {
+        setError(
+          sanitizeUserErrorMessage(
+            result?.error,
+            "Failed to upload document. Please ensure it is a supported file under 10 MB."
+          )
+        );
+        if (
+          result?.code === "UNSUPPORTED_FILE" ||
+          result?.code === "INVALID_CONTENT" ||
+          result?.code === "EMPTY_FILE" ||
+          result?.code === "FILE_TOO_LARGE"
+        ) {
+          setFile(null);
+          if (fileInputRef.current) fileInputRef.current.value = "";
+        }
+        return;
+      }
+
+      const uploadedName = result.data.filename || file.name;
+      setSuccess(result.data.message || "Document uploaded successfully!");
       setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
 
       setTimeout(() => {
         router.push(`/documents?analyzing=${encodeURIComponent(uploadedName)}`);
       }, 700);
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Failed to upload document. Please try again.");
-      }
+      const raw = err instanceof Error ? err.message : "";
+      setError(
+        sanitizeUserErrorMessage(
+          raw,
+          "Unable to upload this document right now. Please try again."
+        )
+      );
     } finally {
       setIsUploading(false);
     }
@@ -168,14 +215,20 @@ export default function UploadPage() {
 
       <div className="bg-[#FFFFFF] border border-[#D1D1D6] shadow-[0_2px_10px_rgba(0,0,0,0.02)] p-4 sm:p-10">
         {error && (
-          <div className="flex items-start gap-2.5 p-4 bg-[#FFF0F0] border border-[#FFCCCC] mb-6">
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-4 bg-[#FFF0F0] border border-[#FFCCCC] mb-6"
+          >
             <AlertTriangle className="w-4 h-4 text-[#CC0000] shrink-0 mt-0.5" />
             <p className="text-xs text-[#CC0000] font-bold break-words">{error}</p>
           </div>
         )}
 
         {success && (
-          <div className="flex items-start gap-2.5 p-4 bg-[#E6F4E6] border border-[#B3E6B3] mb-6">
+          <div
+            role="status"
+            className="flex items-start gap-2.5 p-4 bg-[#E6F4E6] border border-[#B3E6B3] mb-6"
+          >
             <CheckCircle2 className="w-4 h-4 text-[#008800] shrink-0 mt-0.5" />
             <div className="flex flex-col min-w-0">
               <p className="text-xs text-[#008800] font-bold break-words">{success}</p>
@@ -203,7 +256,7 @@ export default function UploadPage() {
             Drag and drop your file here
           </h3>
           <p className="text-xs text-[#666666] mb-6 max-w-xs">
-            Supports PDF, DOCX, XLSX, PPTX, TXT, PNG, JPG, TIFF, WEBP (Max 10MB)
+            Supports PDF, DOCX, XLSX, PPTX, TXT, CSV, PNG, JPG, TIFF, WEBP (Max 10MB)
           </p>
 
           <input
@@ -211,7 +264,7 @@ export default function UploadPage() {
             ref={fileInputRef}
             onChange={handleFileChange}
             className="hidden"
-            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.tiff,.webp"
+            accept={FILE_INPUT_ACCEPT}
           />
 
           <button
